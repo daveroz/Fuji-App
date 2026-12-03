@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Night stage, amber key light (Deco look); dialogs follow it -->
+    <!-- Nova: the black room and its one ice light (see ui/Nova.kt); dialogs follow it -->
     <style name="Theme.FujiRemote" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/amber</item>
-        <item name="colorOnPrimary">@color/night</item>
-        <item name="colorSecondary">@color/amber_light</item>
+        <item name="colorPrimary">@color/ice</item>
+        <item name="colorOnPrimary">@color/ink</item>
+        <item name="colorSecondary">@color/ice</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorSurfaceContainerHigh">@color/surface_hi</item>
         <item name="colorOnSurface">@color/text</item>
         <item name="colorOnSurfaceVariant">@color/muted</item>
-        <item name="colorAccent">@color/amber</item>
-        <item name="android:colorControlActivated">@color/amber</item>
+        <item name="colorAccent">@color/ice</item>
+        <item name="android:colorControlActivated">@color/ice</item>
         <item name="android:windowBackground">@color/night</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

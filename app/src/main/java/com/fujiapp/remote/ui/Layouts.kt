@@ -17,22 +17,22 @@ import com.fujiapp.remote.ui.LineIcon.Kind
 /**
  * Layout pieces after the references (Hasselblad's app and camera screens, Leica's control grid):
  * a hero panel, a row of spec icons with captions, square setting tiles, thin line icons. The
- * palette, type and haze stay the app's own.
+ * look is Nova's (see [Nova]).
  */
 object Layouts {
-    /** Card corners, as in the references' rounded cards. */
-    const val CARD_RADIUS = 13f
+    /** Card corners: Nova's card, 22. */
+    const val CARD_RADIUS = Nova.CARD_RADIUS
 
     /** A glass card that frames a camera, a picture or a readout. */
     fun hero(c: Context): LinearLayout = Kit.column(c).apply {
-        // Glass, like every other panel: the haze, lights and grain show through.
-        background = Deco.glass(c, CARD_RADIUS)
-        val pad = Deco.dpi(c, 16)
+        // Navy glass, like every other card: it reads by its icy rim.
+        background = Nova.glass(c, CARD_RADIUS)
+        val pad = Nova.dpi(c, 16)
         setPadding(pad, pad, pad, pad)
     }
 
     /** A title set wide, in capitals, like Hasselblad's: H 6 D - 1 0 0 C. */
-    fun wideTitle(c: Context, text: String, sizeSp: Float = 20f, color: Int = Deco.TEXT): TextView =
+    fun wideTitle(c: Context, text: String, sizeSp: Float = 20f, color: Int = Nova.TEXT): TextView =
         Kit.text(c, text.uppercase(), sizeSp, color).apply {
             letterSpacing = 0.32f
             maxLines = 1
@@ -46,16 +46,16 @@ object Layouts {
     fun specRow(c: Context, specs: List<Spec>): View = Kit.row(c).apply {
         gravity = Gravity.TOP
         specs.forEachIndexed { i, s ->
-            if (i > 0) addView(View(c).apply { setBackgroundColor(Deco.BORDER_SOFT) }, LinearLayout.LayoutParams(maxOf(1, Deco.dpi(c, 1)), Deco.dpi(c, 56)).apply { topMargin = Deco.dpi(c, 4) })
+            if (i > 0) addView(View(c).apply { setBackgroundColor(Nova.BORDER_SOFT) }, LinearLayout.LayoutParams(maxOf(1, Nova.dpi(c, 1)), Nova.dpi(c, 56)).apply { topMargin = Nova.dpi(c, 4) })
             addView(Kit.column(c).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
-                addView(LineIcon(c, s.icon), LinearLayout.LayoutParams(Deco.dpi(c, 26), Deco.dpi(c, 26)))
-                addView(Kit.text(c, s.value, 15f, Deco.TEXT, bold = true).apply {
+                addView(LineIcon(c, s.icon), LinearLayout.LayoutParams(Nova.dpi(c, 26), Nova.dpi(c, 26)))
+                addView(Kit.text(c, s.value, 15f, Nova.TEXT, bold = true).apply {
                     gravity = Gravity.CENTER
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
-                }, Kit.lp(top = Deco.dpi(c, 8)))
-                addView(Kit.label(c, s.caption, Deco.DIM, 8f).apply { gravity = Gravity.CENTER; maxLines = 1 }, Kit.lp(top = Deco.dpi(c, 4)))
+                }, Kit.lp(top = Nova.dpi(c, 8)))
+                addView(Kit.label(c, s.caption, Nova.DIM, 8f).apply { gravity = Gravity.CENTER; maxLines = 1 }, Kit.lp(top = Nova.dpi(c, 4)))
             }, Kit.lp(0, weight = 1f))
         }
     }
@@ -65,17 +65,17 @@ object Layouts {
      * Leica's Format / Looks / Flash / Timer grid. Returns the tile and a setter for its value.
      */
     class Tile(c: Context, icon: LineIcon.Kind, caption: String, onClick: () -> Unit) {
-        private val valueText = Kit.label(c, "", Deco.TEXT_SOFT, 8f).apply {
+        private val valueText = Kit.label(c, "", Nova.TEXT_SOFT, 8f).apply {
             gravity = Gravity.CENTER
             maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
         private val box = Kit.column(c).apply {
             gravity = Gravity.CENTER
-            background = Deco.glassPressable(c, 11f)
-            setPadding(Deco.dpi(c, 4), Deco.dpi(c, 8), Deco.dpi(c, 4), Deco.dpi(c, 6))
-            addView(LineIcon(c, icon), LinearLayout.LayoutParams(Deco.dpi(c, 22), Deco.dpi(c, 22)))
-            addView(valueText, Kit.lp(top = Deco.dpi(c, 4)))
+            background = Nova.glassPressable(c, 11f)
+            setPadding(Nova.dpi(c, 4), Nova.dpi(c, 8), Nova.dpi(c, 4), Nova.dpi(c, 6))
+            addView(LineIcon(c, icon), LinearLayout.LayoutParams(Nova.dpi(c, 22), Nova.dpi(c, 22)))
+            addView(valueText, Kit.lp(top = Nova.dpi(c, 4)))
             isClickable = true
             isFocusable = true
             contentDescription = caption
@@ -83,8 +83,8 @@ object Layouts {
         }
         val view: View = Kit.column(c).apply {
             gravity = Gravity.CENTER_HORIZONTAL
-            addView(box, LinearLayout.LayoutParams(Kit.MATCH, Deco.dpi(c, 62)))
-            addView(Kit.label(c, caption, Deco.DIM, 8f).apply { gravity = Gravity.CENTER; maxLines = 1 }, Kit.lp(top = Deco.dpi(c, 6)))
+            addView(box, LinearLayout.LayoutParams(Kit.MATCH, Nova.dpi(c, 62)))
+            addView(Kit.label(c, caption, Nova.DIM, 8f).apply { gravity = Gravity.CENTER; maxLines = 1 }, Kit.lp(top = Nova.dpi(c, 6)))
         }
 
         fun set(value: String) {
@@ -100,11 +100,11 @@ object Layouts {
     /** A label above its value, as the references lay out their details (FROM / Jakarta). */
     fun field(c: Context, label: String, value: String, end: Boolean = false): View = Kit.column(c).apply {
         if (end) gravity = Gravity.END
-        addView(Kit.label(c, label, Deco.DIM, 9f).apply { if (end) gravity = Gravity.END })
-        addView(Kit.text(c, value, 15f, Deco.TEXT).apply {
+        addView(Kit.label(c, label, Nova.DIM, 9f).apply { if (end) gravity = Gravity.END })
+        addView(Kit.text(c, value, 15f, Nova.TEXT).apply {
             if (end) gravity = Gravity.END
             setTextIsSelectable(true)
-        }, Kit.lp(top = Deco.dpi(c, 5)))
+        }, Kit.lp(top = Nova.dpi(c, 5)))
     }
 
     /**
@@ -133,7 +133,7 @@ object Layouts {
         lines.forEachIndexed { i, line ->
             if (i > 0) addView(Kit.hairline(c))
             addView(Kit.row(c).apply {
-                setPadding(0, Deco.dpi(c, 12), 0, Deco.dpi(c, 12))
+                setPadding(0, Nova.dpi(c, 12), 0, Nova.dpi(c, 12))
                 gravity = Gravity.TOP
                 line.forEachIndexed { k, (label, value) ->
                     addView(field(c, label.uppercase(), value, end = k == 1), Kit.lp(0, weight = 1f))
@@ -148,12 +148,12 @@ object Layouts {
     /** A section's title with an action on the right ("Saved trips · See more"). */
     fun header(c: Context, title: String, action: String? = null, onAction: (() -> Unit)? = null): View = Kit.row(c).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, Deco.dpi(c, 26), 0, Deco.dpi(c, 10))
+        setPadding(0, Nova.dpi(c, 26), 0, Nova.dpi(c, 10))
         addView(Kit.sectionTitle(c, title).apply { setPadding(0, 0, 0, 0) }, Kit.lp(0, weight = 1f))
         if (action != null && onAction != null) {
-            addView(Kit.label(c, action, Deco.MUTED, 10f).apply {
+            addView(Kit.label(c, action, Nova.MUTED, 10f).apply {
                 isClickable = true
-                setPadding(Deco.dpi(c, 8), Deco.dpi(c, 6), 0, Deco.dpi(c, 6))
+                setPadding(Nova.dpi(c, 8), Nova.dpi(c, 6), 0, Nova.dpi(c, 6))
                 setOnClickListener { onAction() }
             })
         }
@@ -162,7 +162,7 @@ object Layouts {
     /** Tiles in a row of equal widths. */
     fun tileRow(c: Context, tiles: List<Tile>): View = Kit.row(c).apply {
         tiles.forEachIndexed { i, t ->
-            addView(t.view, Kit.lp(0, weight = 1f).apply { if (i > 0) marginStart = Deco.dpi(c, 8) })
+            addView(t.view, Kit.lp(0, weight = 1f).apply { if (i > 0) marginStart = Nova.dpi(c, 8) })
         }
     }
 }
@@ -329,7 +329,7 @@ class IconDrawable(private val kind: LineIcon.Kind, color: Int, private val cont
                 add(rr(-0.45f, -0.28f, 0.45f, 0.28f, 0.08f))
                 val text = Path()
                 val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    typeface = Deco.bold(context)
+                    typeface = Nova.bold(context)
                     textSize = s * 0.3f
                     textAlign = Paint.Align.CENTER
                 }
@@ -509,7 +509,7 @@ class IconDrawable(private val kind: LineIcon.Kind, color: Int, private val cont
 
 /** An icon from the set as a view; it draws inside its padding, so a bubble background can frame it. */
 @SuppressLint("ViewConstructor") // made in code only
-class LineIcon(c: Context, kind: Kind, color: Int = Deco.AMBER_LIGHT) : View(c) {
+class LineIcon(c: Context, kind: Kind, color: Int = Nova.TEXT_SOFT) : View(c) {
     enum class Kind {
         SHOTS, POWER, WIFI, CHIP, FILM, WB, FLASH, TIMER, FOCUS, ISO, BATTERY, MACRO, GAUGE, ARCHIVE, GEAR,
         CHEVRON_LEFT, CHEVRON_RIGHT, CLOSE, PLUS, MINUS, REFRESH, SHARE, TRASH, DOWNLOAD, UPLOAD, APERTURE,
@@ -547,7 +547,7 @@ class TicketDivider(c: Context) : View(c) {
         val notch = h / 2
         p.style = Paint.Style.STROKE
         p.strokeWidth = maxOf(1f, h * 0.06f)
-        p.color = Deco.BORDER_STRONG
+        p.color = Nova.BORDER_STRONG
         val dash = h * 0.35f
         var x = notch * 2
         while (x < w - notch * 2) {
@@ -556,11 +556,11 @@ class TicketDivider(c: Context) : View(c) {
         }
         // The notches: the page's night showing through, rimmed like the card.
         p.style = Paint.Style.FILL
-        p.color = Deco.BG
+        p.color = Nova.BG
         canvas.drawCircle(0f, h / 2, notch, p)
         canvas.drawCircle(w, h / 2, notch, p)
         p.style = Paint.Style.STROKE
-        p.color = Deco.BORDER
+        p.color = Nova.BORDER
         r.set(-notch, 0f, notch, h)
         canvas.drawArc(r, -90f, 180f, false, p)
         r.set(w - notch, 0f, w + notch, h)

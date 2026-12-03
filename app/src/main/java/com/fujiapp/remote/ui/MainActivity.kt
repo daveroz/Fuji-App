@@ -86,7 +86,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statusText: TextView
     private lateinit var content: FrameLayout
     private lateinit var notice: TextView
-    private lateinit var stage: StageView
+    private lateinit var face: Face
+    private lateinit var dock: GlassBar
+    /** What the connection was last drawn as, so the face reacts once to a change. */
+    private var lastState: kotlin.reflect.KClass<out ConnState>? = null
     private val tabViews = HashMap<Tab, Pair<View, TextView>>()
     /** The last camera seen over Bluetooth, named in the header while it's on Wi-Fi. */
     private var lastCamera: String? = null
@@ -202,105 +205,97 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        stage.setRunning(true)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        stage.setRunning(false)
-    }
-
     // ---- layout ----
 
     private fun buildRoot(): View {
         val c = this
-        // The header is see-through: the stage's ceiling lamps hang above the title.
-        val header = Kit.column(c).apply {
-            setPadding(Deco.dpi(c, Kit.PAGE_MARGIN), Deco.dpi(c, HEADER_TOP), Deco.dpi(c, Kit.PAGE_MARGIN), Deco.dpi(c, 12))
-            addView(Kit.row(c).apply {
-                addView(Kit.column(c).apply {
-                    addView(Kit.label(c, "Fuji Remote", Deco.AMBER_LIGHT, 10f))
-                    title = Kit.text(c, "No camera", 26f, Deco.TEXT, bold = true).apply { maxLines = 1 }
-                    addView(title, Kit.lp(top = Deco.dpi(c, 8)))
-                }, Kit.lp(0, weight = 1f))
-                addView(Kit.label(c, "Log", Deco.TEXT_SOFT, 10f).apply {
-                    gravity = Gravity.CENTER
-                    minWidth = Deco.dpi(c, 64)
-                    minHeight = Deco.dpi(c, 40)
-                    setPadding(Deco.dpi(c, 16), 0, Deco.dpi(c, 18), 0)
-                    val size = Deco.dpi(c, 16)
-                    setCompoundDrawablesRelative(IconDrawable(LineIcon.Kind.LOG, Deco.AMBER_LIGHT, c).apply { setBounds(0, 0, size, size) }, null, null, null)
-                    compoundDrawablePadding = Deco.dpi(c, 8)
-                    background = Deco.glassPressable(c, -1f)
-                    isClickable = true
-                    contentDescription = "Save the log to Downloads"
-                    setOnClickListener { saveLog() }
-                })
-            })
-            addView(Kit.row(c).apply {
-                // A lamp with its glow: its core lines up with the title's left edge.
-                statusDot = Kit.led(c, Deco.DIM, 21).apply {
-                    (layoutParams as LinearLayout.LayoutParams).apply {
-                        marginStart = -Deco.dpi(c, 7)
-                        marginEnd = Deco.dpi(c, 4)
-                    }
+        // The page's head, as Worldly's: the face in a glass ring that reacts to what's done, the camera's name beside
+        // it in white capitals, how it's reached in a line under it; the log as a round dark button at the end.
+        val header = Kit.row(c).apply {
+            setPadding(Nova.dpi(c, Kit.PAGE_MARGIN), Nova.dpi(c, HEADER_TOP), Nova.dpi(c, Kit.PAGE_MARGIN), Nova.dpi(c, 14))
+            addView(FrameLayout(c).apply {
+                background = Nova.disc(c)
+                face = Face(c)
+                addView(face, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
+                foreground = Nova.ring(c)
+            }, LinearLayout.LayoutParams(Nova.dpi(c, 50), Nova.dpi(c, 50)))
+            addView(Kit.column(c).apply {
+                title = Kit.text(c, "No camera", 24f, Nova.TEXT, bold = true).apply {
+                    isAllCaps = true
+                    letterSpacing = 0.08f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
                 }
-                addView(statusDot)
-                statusText = Kit.label(c, "Offline", Deco.TEXT_SOFT, 10f)
-                addView(statusText)
-            }, Kit.lp(top = Deco.dpi(c, 8)))
+                addView(title)
+                addView(Kit.row(c).apply {
+                    // A lamp with its glow: its dot lines up with the title's left edge.
+                    statusDot = Kit.led(c, Nova.DIM, 18).apply {
+                        (layoutParams as LinearLayout.LayoutParams).apply {
+                            marginStart = -Nova.dpi(c, 6)
+                            marginEnd = Nova.dpi(c, 2)
+                        }
+                    }
+                    addView(statusDot)
+                    statusText = Kit.text(c, "Offline", 13.5f, Nova.MUTED).apply {
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    }
+                    addView(statusText, Kit.lp(0, weight = 1f))
+                }, Kit.lp(top = Nova.dpi(c, 4)))
+            }, Kit.lp(0, weight = 1f).apply { marginStart = Nova.dpi(c, 14) })
+            addView(Kit.iconButton(c, LineIcon.Kind.LOG, "Save the log to Downloads") { saveLog() }.apply {
+                (layoutParams as LinearLayout.LayoutParams).marginStart = Nova.dpi(c, 12)
+            })
         }
 
         content = FrameLayout(c)
 
-        // The tab bar floats over the page: a capsule of glass, the chosen tab a lighter lens in it.
-        val tabBar = Kit.row(c).apply {
-            background = Deco.glass(c, 20f, GlassDrawable.Tone.BAR)
-            val pad = Deco.dpi(c, 6)
-            setPadding(pad, pad, pad, pad)
-            elevation = Deco.dp(c, 12f)
-            outlineProvider = object : android.view.ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: android.graphics.Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, Deco.dp(view.context, 22f))
-                    outline.alpha = 0.5f
-                }
-            }
-        }
-        for (t in Tab.entries) {
-            val icon = LineIcon(c, t.icon, Deco.DIM)
-            tabIcons[t] = icon
-            val label = Kit.label(c, t.title, Deco.DIM, 8f).apply {
-                gravity = Gravity.CENTER
-                maxLines = 1
-                letterSpacing = 0.16f
-                // Five tabs on a narrow phone: let a long label shrink rather than wrap.
-                setAutoSizeTextTypeUniformWithConfiguration(6, 8, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-            }
-            val cell = Kit.column(c).apply {
-                gravity = Gravity.CENTER
-                setPadding(Deco.dpi(c, 2), 0, Deco.dpi(c, 2), 0)
-                addView(icon, LinearLayout.LayoutParams(Deco.dpi(c, 22), Deco.dpi(c, 22)))
-                addView(label, Kit.lp(top = Deco.dpi(c, 5)))
-                isClickable = true
-                contentDescription = t.title
-                setOnClickListener { select(t) }
-            }
-            tabBar.addView(cell, Kit.lp(0, Kit.MATCH, weight = 1f))
-            tabViews[t] = cell to label
-        }
-
         val column = Kit.column(c).apply {
             addView(header)
-            addView(Kit.hairline(c, Deco.BORDER_SOFT))
             addView(content, Kit.lp(h = 0, weight = 1f))
         }
         content.clipToPadding = false
 
-        notice = Kit.text(c, null, 14f, Deco.TEXT).apply {
-            background = Deco.glass(c, 13f, GlassDrawable.Tone.BAR)
-            setPadding(Deco.dpi(c, 18), Deco.dpi(c, 14), Deco.dpi(c, 18), Deco.dpi(c, 14))
+        // What the tab bar floats over: the room and the page, kept in a frame of their own so the bar can show
+        // them blurred without seeing itself.
+        val behind = BackdropFrame(c).apply {
+            addView(StageView(c), FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
+            addView(column, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
+        }
+
+        // The tab bar: frosted glass docked at the bottom, a hairline along its top; each tab a 26 icon over its name,
+        // the open one white, the others slate.
+        val tabBar = GlassBar(c, behind, 0f, true).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+        }
+        dock = tabBar
+        for (t in Tab.entries) {
+            val icon = LineIcon(c, t.icon, Nova.OFF)
+            tabIcons[t] = icon
+            val label = Kit.label(c, t.title, Nova.OFF, 11f).apply {
+                gravity = Gravity.CENTER
+                maxLines = 1
+                letterSpacing = 0.12f
+                // Five tabs on a narrow phone: let a long label shrink rather than wrap.
+                Nova.autoSize(this, 7, 11)
+            }
+            val cell = Kit.column(c).apply {
+                gravity = Gravity.CENTER
+                setPadding(Nova.dpi(c, 2), 0, Nova.dpi(c, 2), 0)
+                addView(icon, LinearLayout.LayoutParams(Nova.dpi(c, 26), Nova.dpi(c, 26)))
+                addView(label, Kit.lp(top = Nova.dpi(c, 6)))
+                isClickable = true
+                contentDescription = t.title
+                setOnClickListener { select(t) }
+            }
+            tabBar.addView(cell, Kit.lp(0, Nova.dpi(c, TAB_BAR_DP), weight = 1f))
+            tabViews[t] = cell to label
+        }
+
+        notice = Kit.text(c, null, 14f, Nova.TEXT).apply {
+            background = Nova.glass(c, 16f, Nova.Tone.BAR)
+            setPadding(Nova.dpi(c, 18), Nova.dpi(c, 14), Nova.dpi(c, 18), Nova.dpi(c, 14))
             visibility = View.GONE
             setOnClickListener {
                 noticeAction?.invoke()
@@ -308,47 +303,56 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        stage = StageView(c)
         val root = FrameLayout(c).apply {
-            setBackgroundColor(Deco.BG)
-            addView(stage, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
-            addView(column, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
-            addView(tabBar, FrameLayout.LayoutParams(Kit.MATCH, Deco.dpi(c, TAB_BAR_DP), Gravity.BOTTOM).apply {
-                val m = Deco.dpi(c, TAB_BAR_MARGIN)
-                setMargins(m, 0, m, m)
-            })
+            setBackgroundColor(Nova.BG)
+            addView(behind, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
+            addView(tabBar, FrameLayout.LayoutParams(Kit.MATCH, Nova.dpi(c, TAB_BAR_DP), Gravity.BOTTOM))
             addView(notice, FrameLayout.LayoutParams(Kit.MATCH, Kit.WRAP, Gravity.BOTTOM).apply {
-                val m = Deco.dpi(c, 16)
-                setMargins(m, m, m, Deco.dpi(c, TAB_BAR_DP + TAB_BAR_MARGIN + 12))
+                val m = Nova.dpi(c, 16)
+                setMargins(m, m, m, Nova.dpi(c, TAB_BAR_DP + 12))
             })
         }
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            header.setPadding(header.paddingLeft, bars.top + Deco.dpi(c, HEADER_TOP), header.paddingRight, header.paddingBottom)
-            stage.ceiling = bars.top
-            (tabBar.layoutParams as FrameLayout.LayoutParams).bottomMargin = bars.bottom + Deco.dpi(c, TAB_BAR_MARGIN)
+            header.setPadding(header.paddingLeft, bars.top + Nova.dpi(c, HEADER_TOP), header.paddingRight, header.paddingBottom)
+            // The bar runs under the gesture area; its tabs stay above it.
+            tabBar.layoutParams.height = Nova.dpi(c, TAB_BAR_DP) + bars.bottom
+            tabBar.setPadding(0, 0, 0, bars.bottom)
             tabBar.requestLayout()
             content.setPadding(0, 0, 0, bars.bottom)
-            (notice.layoutParams as FrameLayout.LayoutParams).bottomMargin = bars.bottom + Deco.dpi(c, TAB_BAR_DP + TAB_BAR_MARGIN + 12)
+            (notice.layoutParams as FrameLayout.LayoutParams).bottomMargin = bars.bottom + Nova.dpi(c, TAB_BAR_DP + 12)
             insets
         }
-        // Glass follows the stage's light as pages scroll under it.
-        root.viewTreeObserver.addOnScrollChangedListener { Stagelight.refresh() }
+        // The bar shows what's behind it blurred: it takes it in again as the pages scroll under it.
+        root.viewTreeObserver.addOnScrollChangedListener { tabBar.refresh() }
         select(Tab.CAMERA)
         return root
     }
 
+    /** The face in the head: it wakes when the screen is touched. */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && ::face.isInitialized) face.touch()
+        return super.dispatchTouchEvent(ev)
+    }
+
     private fun select(t: Tab) {
-        if (t != tab) AppLog.ui("tab: ${t.title}")
+        if (t != tab) {
+            AppLog.ui("tab: ${t.title}")
+            if (::face.isInitialized) face.flash("wink", 900)
+            // Switching tabs fades the page in and lifts it 6 in 200 ms.
+            content.alpha = 0f
+            content.translationY = Nova.dp(this, 6f)
+            content.animate().alpha(1f).translationY(0f).setDuration(200).start()
+        }
         tab = t
         tabViews.forEach { (k, v) ->
             val on = k == t
-            v.first.background = if (on) Deco.glass(this, 15f, GlassDrawable.Tone.LENS) else null
-            v.second.setTextColor(if (on) Deco.TEXT else Deco.DIM)
-            tabIcons[k]?.tint = if (on) Deco.AMBER_LIGHT else Deco.DIM
+            v.second.setTextColor(if (on) Nova.ON else Nova.OFF)
+            tabIcons[k]?.tint = if (on) Nova.ON else Nova.OFF
         }
         if (t == Tab.BACKUPS) backupsScreen.refreshList()
         render()
+        if (::dock.isInitialized) dock.refresh()
     }
 
     /** Draw the header and the current tab from the session's state. */
@@ -362,18 +366,32 @@ class MainActivity : AppCompatActivity() {
         val wifiPhase = wifi.phase.value
         val onWifi = connected == null && cameraPage != CameraPage.STATUS && wifiPhase !is WifiPhase.Idle && wifiPhase !is WifiPhase.Failed
         title.text = connected?.info?.displayName ?: if (onWifi) lastCamera ?: "Camera" else "No camera"
+        // The lamp: green when connected, the light while something's live or under way, amber when it needs a look.
         val (dot, label) = if (onWifi) {
             when (wifiPhase) {
-                WifiPhase.Remote -> Deco.AMBER to "Remote · Wi-Fi"
-                WifiPhase.Photos -> Deco.AMBER to "Photos · Wi-Fi"
-                else -> Deco.AMBER to "Joining the camera's Wi-Fi"
+                WifiPhase.Remote -> Nova.KEY to "Remote · Wi-Fi"
+                WifiPhase.Photos -> Nova.KEY to "Photos · Wi-Fi"
+                else -> Nova.KEY to "Joining the camera's Wi-Fi"
             }
         } else when (state) {
-            is ConnState.Connected -> Deco.GREEN to listOfNotNull("Connected", connected?.info?.model, connected?.info?.firmware?.let { "FW $it" }).joinToString(" · ")
-            is ConnState.Connecting -> Deco.AMBER to "Connecting"
-            is ConnState.Scanning -> Deco.AMBER to if (state.active) "Searching" else "Offline"
-            is ConnState.Error -> Deco.RED to "Not connected"
-            is ConnState.Idle -> Deco.DIM to "Offline"
+            is ConnState.Connected -> Nova.GREEN to listOfNotNull("Connected", connected?.info?.model, connected?.info?.firmware?.let { "FW $it" }).joinToString(" · ")
+            is ConnState.Connecting -> Nova.KEY to "Connecting"
+            is ConnState.Scanning -> if (state.active) Nova.KEY to "Searching" else Nova.DIM to "Offline"
+            is ConnState.Error -> Nova.AMBER to "Not connected"
+            is ConnState.Idle -> Nova.DIM to "Offline"
+        }
+        // The face: focused while it works, glad when the camera answers, worried when it doesn't.
+        val working = state is ConnState.Connecting || (state is ConnState.Scanning && state.active) ||
+            (onWifi && wifiPhase !is WifiPhase.Remote && wifiPhase !is WifiPhase.Photos)
+        face.rest(if (working) "focused" else "neutral")
+        val kind = state::class
+        if (kind != lastState) {
+            if (lastState != null) when (state) {
+                is ConnState.Connected -> face.flash("happy", 1500)
+                is ConnState.Error -> face.flash("worried", 1600)
+                else -> Unit
+            }
+            lastState = kind
         }
         (statusDot.background as? LedDrawable)?.let {
             if (it.color != dot) {
@@ -607,11 +625,11 @@ class MainActivity : AppCompatActivity() {
         val input = EditText(this).apply {
             setText(default)
             setSelection(text.length)
-            setTextColor(Deco.TEXT)
-            typeface = Deco.regular(this@MainActivity)
+            setTextColor(Nova.TEXT)
+            typeface = Nova.regular(this@MainActivity)
         }
         val box = FrameLayout(this).apply {
-            val pad = Deco.dpi(this@MainActivity, 22)
+            val pad = Nova.dpi(this@MainActivity, 22)
             setPadding(pad, pad / 2, pad, 0)
             addView(input)
         }
@@ -766,11 +784,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
-        /** Room above the title for the stage's ceiling lamps, in dp. */
-        const val HEADER_TOP = 16
-        /** The floating tab bar's height and its margin from the screen's edges, in dp. */
+        /** Room between the status bar and the head, in dp (Nova's 18). */
+        const val HEADER_TOP = 18
+        /** The tab bar's height above the gesture area, in dp. */
         const val TAB_BAR_DP = 70
-        const val TAB_BAR_MARGIN = 14
         /** A camera backup is a few KB compressed, about 70 KB unpacked. */
         const val MAX_IMPORT_BYTES = 2 * 1024 * 1024
     }

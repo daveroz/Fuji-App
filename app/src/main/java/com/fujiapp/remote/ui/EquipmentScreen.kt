@@ -18,47 +18,47 @@ import java.util.Locale
 class EquipmentScreen(private val a: MainActivity) {
     private val c = a
     private val ring = LedRing(c)
-    private val actuations = Kit.text(c, "—", 38f, Deco.TEXT, bold = true).apply {
+    private val actuations = Kit.figure(c, "—", 38f).apply {
         gravity = Gravity.CENTER
         maxLines = 1
-        setAutoSizeTextTypeUniformWithConfiguration(20, 38, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+        Nova.autoSize(this, 20, 38)
     }
-    private val lifeText = Kit.label(c, "", Deco.AMBER_LIGHT, 9f).apply { gravity = Gravity.CENTER }
-    private val shotsText = Kit.text(c, "—", 20f, Deco.TEXT)
-    private val readText = Kit.text(c, "—", 13f, Deco.MUTED).apply { gravity = Gravity.END }
-    private val status = Kit.text(c, null, 13f, Deco.MUTED)
+    private val lifeText = Kit.label(c, "", Nova.MUTED, 9f).apply { gravity = Gravity.CENTER }
+    private val shotsText = Kit.text(c, "—", 20f, Nova.TEXT)
+    private val readText = Kit.text(c, "—", 13f, Nova.MUTED).apply { gravity = Gravity.END }
+    private val status = Kit.text(c, null, 13f, Nova.MUTED)
     private val progress = Kit.progress(c)
     private val read = Kit.button(c, "Read from camera", Kit.Style.SECONDARY, LineIcon.Kind.REFRESH) { a.session.fetchVitals() }
     private val sections = Kit.column(c)
 
     val view: View = Kit.page(c, Kit.column(c).apply {
         addView(Layouts.hero(c).apply {
-            setPadding(Deco.dpi(c, 16), Deco.dpi(c, 18), Deco.dpi(c, 16), Deco.dpi(c, 16))
+            setPadding(Nova.dpi(c, 16), Nova.dpi(c, 18), Nova.dpi(c, 16), Nova.dpi(c, 16))
             addView(FrameLayout(c).apply {
-                addView(ring, FrameLayout.LayoutParams(Deco.dpi(c, RING_DP), Deco.dpi(c, RING_DP), Gravity.CENTER))
+                addView(ring, FrameLayout.LayoutParams(Nova.dpi(c, RING_DP), Nova.dpi(c, RING_DP), Gravity.CENTER))
                 addView(Kit.column(c).apply {
                     gravity = Gravity.CENTER
-                    addView(Kit.label(c, "Actuations", Deco.DIM, 8f).apply { gravity = Gravity.CENTER })
-                    addView(actuations, LinearLayout.LayoutParams(Deco.dpi(c, RING_DP - 90), Kit.WRAP).apply { topMargin = Deco.dpi(c, 8) })
-                    addView(lifeText, Kit.lp(Kit.WRAP, top = Deco.dpi(c, 8)))
+                    addView(Kit.label(c, "Actuations", Nova.DIM, 8f).apply { gravity = Gravity.CENTER })
+                    addView(actuations, LinearLayout.LayoutParams(Nova.dpi(c, RING_DP - 90), Kit.WRAP).apply { topMargin = Nova.dpi(c, 8) })
+                    addView(lifeText, Kit.lp(Kit.WRAP, top = Nova.dpi(c, 8)))
                 }, FrameLayout.LayoutParams(Kit.WRAP, Kit.WRAP, Gravity.CENTER))
-            }, Kit.lp(h = Deco.dpi(c, RING_DP)))
-            addView(Kit.hairline(c), Kit.lp(top = Deco.dpi(c, 14)))
+            }, Kit.lp(h = Nova.dpi(c, RING_DP)))
+            addView(Kit.hairline(c), Kit.lp(top = Nova.dpi(c, 14)))
             addView(Kit.row(c).apply {
                 addView(Kit.column(c).apply {
-                    addView(Kit.label(c, "Shots taken", Deco.DIM, 8f))
-                    addView(shotsText, Kit.lp(top = Deco.dpi(c, 6)))
+                    addView(Kit.label(c, "Shots taken", Nova.DIM, 8f))
+                    addView(shotsText, Kit.lp(top = Nova.dpi(c, 6)))
                 }, Kit.lp(0, weight = 1f))
                 addView(Kit.column(c).apply {
                     gravity = Gravity.END
-                    addView(Kit.label(c, "Read", Deco.DIM, 8f))
-                    addView(readText, Kit.lp(Kit.WRAP, top = Deco.dpi(c, 8)))
+                    addView(Kit.label(c, "Read", Nova.DIM, 8f))
+                    addView(readText, Kit.lp(Kit.WRAP, top = Nova.dpi(c, 8)))
                 }, Kit.lp(0, weight = 1f))
-            }, Kit.lp(top = Deco.dpi(c, 14)))
-        }, Kit.lp(top = Deco.dpi(c, 8)))
-        addView(status, Kit.lp(top = Deco.dpi(c, 16)))
-        addView(progress, Kit.lp(top = Deco.dpi(c, 10)))
-        addView(read, Kit.lp(top = Deco.dpi(c, 14)))
+            }, Kit.lp(top = Nova.dpi(c, 14)))
+        }, Kit.lp(top = Nova.dpi(c, 8)))
+        addView(status, Kit.lp(top = Nova.dpi(c, 16)))
+        addView(progress, Kit.lp(top = Nova.dpi(c, 10)))
+        addView(read, Kit.lp(top = Nova.dpi(c, 14)))
         addView(sections)
     })
 
@@ -75,7 +75,7 @@ class EquipmentScreen(private val a: MainActivity) {
             else -> "Not read yet."
         }
         status.visibility = if (status.text.isNullOrEmpty()) View.GONE else View.VISIBLE
-        status.setTextColor(if (vitals is VitalsState.Failed) Deco.RED else Deco.MUTED)
+        status.setTextColor(if (vitals is VitalsState.Failed) Nova.AMBER else Nova.MUTED)
         readText.text = if (vitals is VitalsState.Loaded) DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(vitals.readAt)) else "—"
         Kit.setEnabled(read, connected?.capabilities?.vitals == true && vitals !is VitalsState.Loading)
 
