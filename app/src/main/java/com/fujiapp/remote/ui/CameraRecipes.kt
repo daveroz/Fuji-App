@@ -17,31 +17,31 @@ import java.util.Date
  */
 class CameraRecipes(private val a: MainActivity) {
     private val c = a
-    private val source = Kit.text(c, null, 14f, Deco.MUTED)
+    private val source = Kit.text(c, null, 14f, Nova.MUTED)
     private val progress = Kit.progress(c)
     private val read = Kit.button(c, "Read from camera", Kit.Style.SECONDARY, LineIcon.Kind.BLUETOOTH) { a.session.readRecipes() }
     private val save = Kit.button(c, "Save as backup", Kit.Style.QUIET, LineIcon.Kind.ARCHIVE) { a.askBackupName(fromRecipes = true) }
     private val slots = Kit.column(c)
     private var shownKey: Any? = null
     private val usbSlots = Kit.column(c)
-    private val usbStatus = Kit.text(c, null, 14f, Deco.MUTED)
+    private val usbStatus = Kit.text(c, null, 14f, Nova.MUTED)
     private val usbRead = Kit.button(c, "Read all settings over USB", Kit.Style.SECONDARY, LineIcon.Kind.DOWNLOAD) { a.recipeFlow.readSlotsOverUsb() }
     private var usbShown: Any? = null
 
     val view: View = Kit.page(c, Kit.column(c).apply {
-        addView(Kit.label(c, "Custom settings", Deco.DIM), Kit.lp(top = Deco.dpi(c, 4)))
-        addView(Kit.text(c, "On the camera", 30f), Kit.lp(top = Deco.dpi(c, 12)))
+        addView(Kit.label(c, "Custom settings", Nova.DIM), Kit.lp(top = Nova.dpi(c, 4)))
+        addView(Kit.text(c, "On the camera", 30f), Kit.lp(top = Nova.dpi(c, 12)))
         addView(
-            Kit.text(c, "Your C1–C7 custom settings, read from the camera's settings file.", 14f, Deco.MUTED),
-            Kit.lp(top = Deco.dpi(c, 14)),
+            Kit.text(c, "Your C1–C7 custom settings, read from the camera's settings file.", 14f, Nova.MUTED),
+            Kit.lp(top = Nova.dpi(c, 14)),
         )
-        addView(source, Kit.lp(top = Deco.dpi(c, 22)))
-        addView(progress, Kit.lp(top = Deco.dpi(c, 10)))
+        addView(source, Kit.lp(top = Nova.dpi(c, 22)))
+        addView(progress, Kit.lp(top = Nova.dpi(c, 10)))
         addView(Kit.row(c).apply {
-            addView(read, Kit.lp(0, weight = 1f).apply { marginEnd = Deco.dpi(c, 10) })
+            addView(read, Kit.lp(0, weight = 1f).apply { marginEnd = Nova.dpi(c, 10) })
             addView(save, Kit.lp(Kit.WRAP))
-        }, Kit.lp(top = Deco.dpi(c, 16)))
-        addView(slots, Kit.lp(top = Deco.dpi(c, 8)))
+        }, Kit.lp(top = Nova.dpi(c, 16)))
+        addView(slots, Kit.lp(top = Nova.dpi(c, 8)))
 
         addView(Kit.sectionTitle(c, "Every setting, over USB"))
         addView(
@@ -50,12 +50,12 @@ class CameraRecipes(private val a: MainActivity) {
                 "Bluetooth only carries the slot names. With a USB-C cable the app reads each slot's film simulation, " +
                     "white balance, tones and the rest, and can load recipes into a slot. On the camera, set the USB " +
                     "connection mode to USB RAW CONV./BACKUP RESTORE, then connect it to this phone.",
-                14f, Deco.MUTED,
+                14f, Nova.MUTED,
             )
         )
-        addView(usbRead, Kit.lp(top = Deco.dpi(c, 14)))
-        addView(usbStatus, Kit.lp(top = Deco.dpi(c, 10)))
-        addView(usbSlots, Kit.lp(top = Deco.dpi(c, 4)))
+        addView(usbRead, Kit.lp(top = Nova.dpi(c, 14)))
+        addView(usbStatus, Kit.lp(top = Nova.dpi(c, 10)))
+        addView(usbSlots, Kit.lp(top = Nova.dpi(c, 4)))
     })
 
     fun render(state: ConnState, recipes: RecipesState, vitals: VitalsState) {
@@ -89,7 +89,7 @@ class CameraRecipes(private val a: MainActivity) {
             else -> null
         }
         source.visibility = if (source.text.isNullOrEmpty()) View.GONE else View.VISIBLE
-        source.setTextColor(if (recipes is RecipesState.Failed) Deco.RED else Deco.MUTED)
+        source.setTextColor(if (recipes is RecipesState.Failed) Nova.AMBER else Nova.MUTED)
 
         val key = loaded ?: backup?.first
         if (key != shownKey) {
@@ -113,26 +113,26 @@ class CameraRecipes(private val a: MainActivity) {
         if (slotsNow !== usbShown) {
             usbShown = slotsNow
             usbSlots.removeAllViews()
-            for (slot in slotsNow) usbSlots.addView(usbSlot(slot), Kit.lp(top = Deco.dpi(c, 12)))
+            for (slot in slotsNow) usbSlots.addView(usbSlot(slot), Kit.lp(top = Nova.dpi(c, 12)))
         }
     }
 
     private fun usbSlot(slot: com.fujiapp.remote.recipe.BankCodec.Slot): View = Kit.panel(c, padV = 14).apply {
         val recipe = slot.recipe
         addView(Kit.row(c).apply {
-            addView(Kit.label(c, "C${slot.number}", Deco.AMBER_LIGHT, 12f), LinearLayout.LayoutParams(Deco.dpi(c, 52), Kit.WRAP))
-            addView(Kit.text(c, slot.name.ifBlank { "Not named" }, 18f, Deco.TEXT, bold = true), Kit.lp(0, weight = 1f))
+            addView(Kit.label(c, "C${slot.number}", Nova.TEXT_SOFT, 12f), LinearLayout.LayoutParams(Nova.dpi(c, 52), Kit.WRAP))
+            addView(Kit.text(c, slot.name.ifBlank { "Not named" }, 18f, Nova.TEXT, bold = true), Kit.lp(0, weight = 1f))
         })
         if (recipe == null) {
-            addView(Kit.text(c, "This slot's settings couldn't be decoded.", 13f, Deco.MUTED), Kit.lp(top = Deco.dpi(c, 8)))
+            addView(Kit.text(c, "This slot's settings couldn't be decoded.", 13f, Nova.MUTED), Kit.lp(top = Nova.dpi(c, 8)))
             return@apply
         }
-        addView(Kit.hairline(c), Kit.lp(top = Deco.dpi(c, 12)))
+        addView(Kit.hairline(c), Kit.lp(top = Nova.dpi(c, 12)))
         recipe.rows().forEachIndexed { i, (label, value) ->
             if (i > 0) addView(Kit.hairline(c))
             addView(Kit.readout(c, label, value))
         }
-        addView(Kit.button(c, "Open in Lab", Kit.Style.QUIET, LineIcon.Kind.LAB) { a.recipeFlow.openInLab(recipe) }, Kit.lp(top = Deco.dpi(c, 8)))
+        addView(Kit.button(c, "Open in Lab", Kit.Style.QUIET, LineIcon.Kind.LAB) { a.recipeFlow.openInLab(recipe) }, Kit.lp(top = Nova.dpi(c, 8)))
     }
 
     private var backupLookup: Pair<String?, Int>? = null
@@ -156,8 +156,8 @@ class CameraRecipes(private val a: MainActivity) {
         val list = file?.customSlots.orEmpty()
         if (file != null && list.isEmpty()) {
             slots.addView(
-                Kit.text(c, "The custom settings in this file couldn't be found (${file.model}, ${file.size} bytes).", 14f, Deco.MUTED),
-                Kit.lp(top = Deco.dpi(c, 16)),
+                Kit.text(c, "The custom settings in this file couldn't be found (${file.model}, ${file.size} bytes).", 14f, Nova.MUTED),
+                Kit.lp(top = Nova.dpi(c, 16)),
             )
             return
         }
@@ -167,10 +167,10 @@ class CameraRecipes(private val a: MainActivity) {
             list.forEachIndexed { i, slot ->
                 if (i > 0) addView(Kit.hairline(c))
                 addView(Kit.row(c).apply {
-                    setPadding(0, Deco.dpi(c, 16), 0, Deco.dpi(c, 16))
-                    addView(Kit.label(c, slot.label, Deco.AMBER_LIGHT, 12f), LinearLayout.LayoutParams(Deco.dpi(c, 52), Kit.WRAP))
+                    setPadding(0, Nova.dpi(c, 16), 0, Nova.dpi(c, 16))
+                    addView(Kit.label(c, slot.label, Nova.TEXT_SOFT, 12f), LinearLayout.LayoutParams(Nova.dpi(c, 52), Kit.WRAP))
                     addView(
-                        Kit.text(c, slot.name.ifBlank { "Not named" }, 20f, if (slot.name.isBlank()) Deco.DIM else Deco.TEXT, bold = slot.name.isNotBlank())
+                        Kit.text(c, slot.name.ifBlank { "Not named" }, 20f, if (slot.name.isBlank()) Nova.DIM else Nova.TEXT, bold = slot.name.isNotBlank())
                             .apply { gravity = Gravity.CENTER_VERTICAL },
                         Kit.lp(0, weight = 1f),
                     )

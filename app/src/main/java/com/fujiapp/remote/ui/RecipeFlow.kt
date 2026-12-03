@@ -342,13 +342,13 @@ class RecipeFlow(private val a: MainActivity) {
     private fun showProgress(message: String) {
         dismissProgress()
         val c = a
-        val text = Kit.text(c, message, 15f, Deco.TEXT)
+        val text = Kit.text(c, message, 15f, Nova.TEXT)
         val bar = Kit.progress(c).apply { visibility = View.VISIBLE }
         val box = Kit.column(c).apply {
-            val pad = Deco.dpi(c, 24)
+            val pad = Nova.dpi(c, 24)
             setPadding(pad, pad, pad, pad / 2)
             addView(text)
-            addView(bar, Kit.lp(top = Deco.dpi(c, 16)))
+            addView(bar, Kit.lp(top = Nova.dpi(c, 16)))
         }
         progress = MaterialAlertDialogBuilder(a).setView(box).setCancelable(false).create().also { it.show() }
         progressText = text

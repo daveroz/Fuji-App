@@ -19,7 +19,7 @@ import java.util.Locale
 @SuppressLint("MissingPermission")
 class ConnectScreen(private val a: MainActivity) {
     private val c = a
-    private val status = Kit.text(c, null, 15f, Deco.TEXT_SOFT)
+    private val status = Kit.text(c, null, 15f, Nova.TEXT_SOFT)
     private val progress = Kit.progress(c)
     private val find = Kit.button(c, "Find camera", icon = LineIcon.Kind.BLUETOOTH) { a.onFindPressed() }
     private val pairedTitle = Kit.sectionTitle(c, "Paired cameras")
@@ -28,21 +28,21 @@ class ConnectScreen(private val a: MainActivity) {
     private val found = Kit.column(c)
 
     val view: View = Kit.page(c, Kit.column(c).apply {
-        addView(Kit.label(c, "Bluetooth", Deco.AMBER_LIGHT, 10f), Kit.lp(top = Deco.dpi(c, 8)))
-        addView(Kit.text(c, "Connect your camera", 30f), Kit.lp(top = Deco.dpi(c, 12)))
+        addView(Kit.label(c, "Bluetooth", Nova.MUTED, 10f), Kit.lp(top = Nova.dpi(c, 8)))
+        addView(Kit.text(c, "Connect your camera", 30f), Kit.lp(top = Nova.dpi(c, 12)))
         addView(
             Kit.text(
                 c,
                 "First time: on the camera, open PAIRING REGISTRATION in the Bluetooth settings, tap Find camera " +
                     "and pick it, then confirm the six-digit code on the camera (MENU/OK) and on the phone.\n\n" +
                     "After that, tap your camera under Paired cameras and switch the camera on.",
-                14f, Deco.MUTED,
+                14f, Nova.MUTED,
             ),
-            Kit.lp(top = Deco.dpi(c, 14)),
+            Kit.lp(top = Nova.dpi(c, 14)),
         )
-        addView(status, Kit.lp(top = Deco.dpi(c, 28)))
-        addView(progress, Kit.lp(top = Deco.dpi(c, 12)))
-        addView(find, Kit.lp(top = Deco.dpi(c, 18)))
+        addView(status, Kit.lp(top = Nova.dpi(c, 28)))
+        addView(progress, Kit.lp(top = Nova.dpi(c, 12)))
+        addView(find, Kit.lp(top = Nova.dpi(c, 18)))
         addView(pairedTitle)
         addView(paired)
         addView(foundTitle)
@@ -59,7 +59,7 @@ class ConnectScreen(private val a: MainActivity) {
             is ConnState.Connected -> "Connected."
             is ConnState.Error -> state.message
         }
-        status.setTextColor(if (state is ConnState.Error) Deco.RED else Deco.TEXT_SOFT)
+        status.setTextColor(if (state is ConnState.Error) Nova.AMBER else Nova.TEXT_SOFT)
         find.text = when {
             state is ConnState.Scanning && state.active -> "Stop searching"
             state is ConnState.Scanning -> "Search again"
@@ -82,7 +82,7 @@ class ConnectScreen(private val a: MainActivity) {
         found.removeAllViews()
         cams.forEach { cam -> found.addView(cameraRow(title(cam), subtitle(cam)) { a.onCameraPicked(cam) }) }
         if (state is ConnState.Scanning && !state.active && cams.isEmpty()) {
-            found.addView(Kit.text(c, "No camera found. Is it in PAIRING REGISTRATION, or just switched on?", 14f, Deco.MUTED), Kit.lp(top = Deco.dpi(c, 16)))
+            found.addView(Kit.text(c, "No camera found. Is it in PAIRING REGISTRATION, or just switched on?", 14f, Nova.MUTED), Kit.lp(top = Nova.dpi(c, 16)))
         }
     }
 
@@ -96,17 +96,17 @@ class ConnectScreen(private val a: MainActivity) {
     }
 
     private fun cameraRow(title: String, subtitle: String, onClick: () -> Unit): View = Kit.row(c).apply {
-        background = Deco.glassPressable(c, 13f)
-        setPadding(Deco.dpi(c, 18), Deco.dpi(c, 16), Deco.dpi(c, 14), Deco.dpi(c, 16))
+        background = Nova.glassPressable(c, Layouts.CARD_RADIUS)
+        setPadding(Nova.dpi(c, 18), Nova.dpi(c, 16), Nova.dpi(c, 14), Nova.dpi(c, 16))
         addView(Kit.iconSquare(c, LineIcon.Kind.SHOTS))
         addView(Kit.column(c).apply {
-            addView(Kit.text(c, title, 16f, Deco.TEXT, bold = true))
-            addView(Kit.text(c, subtitle, 12f, Deco.MUTED), Kit.lp(top = Deco.dpi(c, 6)))
+            addView(Kit.text(c, title, 16f, Nova.TEXT, bold = true))
+            addView(Kit.text(c, subtitle, 12f, Nova.MUTED), Kit.lp(top = Nova.dpi(c, 6)))
         }, Kit.lp(0, weight = 1f))
-        addView(LineIcon(c, LineIcon.Kind.CHEVRON_RIGHT, Deco.DIM), LinearLayout.LayoutParams(Deco.dpi(c, 20), Deco.dpi(c, 20)))
+        addView(LineIcon(c, LineIcon.Kind.CHEVRON_RIGHT, Nova.DIM), LinearLayout.LayoutParams(Nova.dpi(c, 20), Nova.dpi(c, 20)))
         isClickable = true
         setOnClickListener { onClick() }
-        layoutParams = Kit.lp(bottom = Deco.dpi(c, 10))
+        layoutParams = Kit.lp(bottom = Nova.dpi(c, 10))
     }
 }
 
@@ -118,40 +118,40 @@ class StatusScreen(private val a: MainActivity) {
     private val remoteCard = Kit.column(c)
 
     private val heroTitle = Layouts.wideTitle(c, "", 18f)
-    private val heroDetail = Kit.label(c, "", Deco.DIM, 9f)
+    private val heroDetail = Kit.label(c, "", Nova.DIM, 9f)
 
     // Laid out like Hasselblad's app: the camera in a dark panel, its name set wide, a row of spec
     // icons, then the two things to do with it as panels with an arrow.
     val view: View = Kit.page(c, Kit.column(c).apply {
         addView(Layouts.hero(c).apply {
             addView(heroTitle)
-            addView(heroDetail, Kit.lp(top = Deco.dpi(c, 6)))
-            addView(Kit.hairline(c), Kit.lp(top = Deco.dpi(c, 14)))
-            addView(strip, Kit.lp(top = Deco.dpi(c, 14)))
-        }, Kit.lp(top = Deco.dpi(c, 2)))
+            addView(heroDetail, Kit.lp(top = Nova.dpi(c, 6)))
+            addView(Kit.hairline(c), Kit.lp(top = Nova.dpi(c, 14)))
+            addView(strip, Kit.lp(top = Nova.dpi(c, 14)))
+        }, Kit.lp(top = Nova.dpi(c, 2)))
         addView(Kit.row(c).apply {
-            addView(tile("Photos", "Browse · download", LineIcon.Kind.PHOTOS, GlassDrawable.Tone.PANE) { a.openCameraPage(MainActivity.CameraPage.PHOTOS) }, Kit.lp(0, weight = 1f).apply { marginEnd = Deco.dpi(c, 10) })
-            addView(tile("Remote", "Live view · shutter", LineIcon.Kind.REMOTE, GlassDrawable.Tone.WARM) { a.openCameraPage(MainActivity.CameraPage.REMOTE) }, Kit.lp(0, weight = 1f))
-        }, Kit.lp(top = Deco.dpi(c, 12)))
+            addView(tile("Photos", "Browse · download", LineIcon.Kind.PHOTOS, Nova.Tone.CARD) { a.openCameraPage(MainActivity.CameraPage.PHOTOS) }, Kit.lp(0, weight = 1f).apply { marginEnd = Nova.dpi(c, 10) })
+            addView(tile("Remote", "Live view · shutter", LineIcon.Kind.REMOTE, Nova.Tone.CARD) { a.openCameraPage(MainActivity.CameraPage.REMOTE) }, Kit.lp(0, weight = 1f))
+        }, Kit.lp(top = Nova.dpi(c, 12)))
         addView(remoteCard)
         addView(sections)
         addView(Kit.row(c).apply {
-            addView(Kit.button(c, "Refresh", Kit.Style.SECONDARY, LineIcon.Kind.REFRESH) { a.session.refreshAll() }, Kit.lp(0, weight = 1f).apply { marginEnd = Deco.dpi(c, 10) })
+            addView(Kit.button(c, "Refresh", Kit.Style.SECONDARY, LineIcon.Kind.REFRESH) { a.session.refreshAll() }, Kit.lp(0, weight = 1f).apply { marginEnd = Nova.dpi(c, 10) })
             addView(Kit.button(c, "Disconnect", Kit.Style.QUIET, LineIcon.Kind.CLOSE) { a.session.disconnect() }, Kit.lp(0, weight = 1f))
-        }, Kit.lp(top = Deco.dpi(c, 28)))
+        }, Kit.lp(top = Nova.dpi(c, 28)))
     })
 
     init {
         // The Bluetooth release: one card, the shutter on its right.
         remoteCard.addView(Kit.row(c).apply {
-            background = Deco.glass(c, Layouts.CARD_RADIUS)
-            setPadding(Deco.dpi(c, 18), Deco.dpi(c, 12), Deco.dpi(c, 12), Deco.dpi(c, 12))
+            background = Nova.glass(c, Layouts.CARD_RADIUS)
+            setPadding(Nova.dpi(c, 18), Nova.dpi(c, 12), Nova.dpi(c, 12), Nova.dpi(c, 12))
             addView(Kit.column(c).apply {
-                addView(Kit.label(c, "Remote release", Deco.MUTED, 10f))
-                addView(Kit.text(c, "Hold to focus, let go to shoot.", 13f, Deco.TEXT_SOFT), Kit.lp(top = Deco.dpi(c, 8)))
+                addView(Kit.label(c, "Remote release", Nova.MUTED, 10f))
+                addView(Kit.text(c, "Hold to focus, let go to shoot.", 13f, Nova.TEXT_SOFT), Kit.lp(top = Nova.dpi(c, 8)))
             }, Kit.lp(0, weight = 1f))
-            addView(shutterButton(), LinearLayout.LayoutParams(Deco.dpi(c, 72), Deco.dpi(c, 72)))
-        }, Kit.lp(top = Deco.dpi(c, 12)))
+            addView(shutterButton(), LinearLayout.LayoutParams(Nova.dpi(c, 72), Nova.dpi(c, 72)))
+        }, Kit.lp(top = Nova.dpi(c, 12)))
     }
 
     private var shown: Pair<ConnState.Connected, VitalsState>? = null
@@ -188,19 +188,19 @@ class StatusScreen(private val a: MainActivity) {
         s.sections().forEach { sections.addView(Kit.sectionPanel(c, it)) }
     }
 
-    /** A card to go somewhere: its icon glowing, the name, what it's for. */
-    private fun tile(title: String, detail: String, icon: LineIcon.Kind, tone: GlassDrawable.Tone, onClick: () -> Unit): View = Kit.column(c).apply {
-        background = Deco.glassPressable(c, 13f, tone)
-        setPadding(Deco.dpi(c, 16), Deco.dpi(c, 16), Deco.dpi(c, 16), Deco.dpi(c, 16))
-        addView(LineIcon(c, icon, Deco.AMBER_LIGHT), LinearLayout.LayoutParams(Deco.dpi(c, 26), Deco.dpi(c, 26)))
-        addView(Kit.text(c, title, 16f, Deco.TEXT), Kit.lp(top = Deco.dpi(c, 14)))
-        addView(Kit.label(c, detail, Deco.DIM, 8f), Kit.lp(top = Deco.dpi(c, 6)))
+    /** A card to go somewhere: its icon, the name, what it's for. */
+    private fun tile(title: String, detail: String, icon: LineIcon.Kind, tone: Nova.Tone, onClick: () -> Unit): View = Kit.column(c).apply {
+        background = Nova.glassPressable(c, Layouts.CARD_RADIUS, tone)
+        setPadding(Nova.dpi(c, 16), Nova.dpi(c, 16), Nova.dpi(c, 16), Nova.dpi(c, 16))
+        addView(LineIcon(c, icon, Nova.TEXT), LinearLayout.LayoutParams(Nova.dpi(c, 26), Nova.dpi(c, 26)))
+        addView(Kit.text(c, title, 16f, Nova.TEXT), Kit.lp(top = Nova.dpi(c, 14)))
+        addView(Kit.label(c, detail, Nova.DIM, 8f), Kit.lp(top = Nova.dpi(c, 6)))
         isClickable = true
         contentDescription = title
         setOnClickListener { onClick() }
     }
 
-    /** A round shutter: amber ring, lit while held. Half press on touch, full press on release. */
+    /** A round shutter: a disc in the light inside a ring of crystal, darker while held. Half press on touch, full press on release. */
     @SuppressLint("ClickableViewAccessibility")
     private fun shutterButton(): View {
         val ring = ShutterDrawable(c)

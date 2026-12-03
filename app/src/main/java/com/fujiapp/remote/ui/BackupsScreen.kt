@@ -19,11 +19,11 @@ class BackupsScreen(private val a: MainActivity) {
 
     private val c = a
     private val backupButton = Kit.button(c, "Back up now", icon = LineIcon.Kind.ARCHIVE) { a.askBackupName() }
-    private val count = Kit.text(c, "Backups", 28f, Deco.TEXT, bold = true)
+    private val count = Kit.text(c, "Backups", 28f, Nova.TEXT, bold = true)
     private val progress = Kit.progress(c)
-    private val status = Kit.text(c, null, 14f, Deco.MUTED)
+    private val status = Kit.text(c, null, 14f, Nova.MUTED)
     private val list = Kit.column(c)
-    private val empty = Kit.text(c, "No backups yet. Connect to the camera and back up its settings, or import a backup file.", 14f, Deco.MUTED)
+    private val empty = Kit.text(c, "No backups yet. Connect to the camera and back up its settings, or import a backup file.", 14f, Nova.MUTED)
     private var shownDone: BackupMeta? = null
     private var restoreAllowed = false
     private var items: List<BackupMeta> = emptyList()
@@ -32,29 +32,29 @@ class BackupsScreen(private val a: MainActivity) {
         addView(Kit.row(c).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(Kit.column(c).apply {
-                addView(Kit.label(c, "Backups", Deco.AMBER_LIGHT, 10f))
-                addView(count, Kit.lp(top = Deco.dpi(c, 8)))
+                addView(Kit.label(c, "Backups", Nova.MUTED, 10f))
+                addView(count, Kit.lp(top = Nova.dpi(c, 8)))
             }, Kit.lp(0, weight = 1f))
             addView(Kit.button(c, "Import", Kit.Style.SECONDARY, LineIcon.Kind.DOWNLOAD) { a.pickBackupToImport() }.apply {
-                minHeight = Deco.dpi(c, 42)
-                setPadding(Deco.dpi(c, 16), 0, Deco.dpi(c, 18), 0)
-                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10f)
+                minHeight = Nova.dpi(c, 42)
+                setPadding(Nova.dpi(c, 16), 0, Nova.dpi(c, 18), 0)
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Nova.sp(10f))
             }, Kit.lp(Kit.WRAP))
-        }, Kit.lp(top = Deco.dpi(c, 12)))
+        }, Kit.lp(top = Nova.dpi(c, 12)))
         addView(
             Kit.text(
                 c,
                 "A backup is the camera's own settings file: every setting, including your C1–C7 custom " +
                     "settings with your film-simulation recipes. Restoring puts all of them back, onto the same model.",
-                13f, Deco.MUTED,
+                13f, Nova.MUTED,
             ),
-            Kit.lp(top = Deco.dpi(c, 12)),
+            Kit.lp(top = Nova.dpi(c, 12)),
         )
-        addView(backupButton, Kit.lp(top = Deco.dpi(c, 18)))
-        addView(progress, Kit.lp(top = Deco.dpi(c, 12)))
-        addView(status, Kit.lp(top = Deco.dpi(c, 10)))
-        addView(empty, Kit.lp(top = Deco.dpi(c, 16)))
-        addView(list, Kit.lp(top = Deco.dpi(c, 14)))
+        addView(backupButton, Kit.lp(top = Nova.dpi(c, 18)))
+        addView(progress, Kit.lp(top = Nova.dpi(c, 12)))
+        addView(status, Kit.lp(top = Nova.dpi(c, 10)))
+        addView(empty, Kit.lp(top = Nova.dpi(c, 16)))
+        addView(list, Kit.lp(top = Nova.dpi(c, 14)))
     })
 
     fun refreshList() {
@@ -91,7 +91,7 @@ class BackupsScreen(private val a: MainActivity) {
         }
         status.text = text
         status.visibility = if (text == null) View.GONE else View.VISIBLE
-        status.setTextColor(if (backup is BackupState.Failed || restore is RestoreState.Failed) Deco.RED else Deco.MUTED)
+        status.setTextColor(if (backup is BackupState.Failed || restore is RestoreState.Failed) Nova.AMBER else Nova.MUTED)
 
         val allowed = connected != null && !running && !a.session.isTransferring
         if (allowed != restoreAllowed) {
@@ -115,44 +115,44 @@ class BackupsScreen(private val a: MainActivity) {
             val saved = Date(meta.savedAt)
             list.addView(Kit.column(c).apply {
                 contentDescription = DateFormat.getDateInstance(DateFormat.MEDIUM).format(saved)
-                background = Deco.glass(c, 13f, if (n == 0) GlassDrawable.Tone.WARM else GlassDrawable.Tone.PANE)
-                setPadding(Deco.dpi(c, CARD_PAD), Deco.dpi(c, 16), Deco.dpi(c, CARD_PAD), Deco.dpi(c, 16))
+                background = Nova.glass(c, Layouts.CARD_RADIUS)
+                setPadding(Nova.dpi(c, CARD_PAD), Nova.dpi(c, 16), Nova.dpi(c, CARD_PAD), Nova.dpi(c, 16))
                 addView(Kit.row(c).apply {
                     gravity = Gravity.CENTER_VERTICAL
                     addView(Kit.column(c).apply {
                         gravity = Gravity.CENTER_HORIZONTAL
-                        addView(Kit.text(c, dayOfMonth.format(saved), 26f, Deco.TEXT, bold = true))
-                        addView(Kit.label(c, months.format(saved), Deco.DIM, 8f), Kit.lp(Kit.WRAP, top = Deco.dpi(c, 4)))
-                    }, LinearLayout.LayoutParams(Deco.dpi(c, 50), Kit.WRAP).apply { marginEnd = Deco.dpi(c, 12) })
+                        addView(Kit.figure(c, dayOfMonth.format(saved), 26f))
+                        addView(Kit.label(c, months.format(saved), Nova.DIM, 8f), Kit.lp(Kit.WRAP, top = Nova.dpi(c, 4)))
+                    }, LinearLayout.LayoutParams(Nova.dpi(c, 50), Kit.WRAP).apply { marginEnd = Nova.dpi(c, 12) })
                     addView(Kit.column(c).apply {
-                        addView(Kit.text(c, meta.name, 15f, Deco.TEXT).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+                        addView(Kit.text(c, meta.name, 15f, Nova.TEXT).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
                         addView(Kit.label(c, listOf(times.format(saved), Formatter.formatShortFileSize(c, meta.size.toLong()), meta.cameraModel.ifBlank { null }, meta.firmware.ifBlank { null }?.let { "fw $it" })
-                            .filterNotNull().joinToString(" · "), Deco.DIM, 8f).apply { maxLines = 1 }, Kit.lp(top = Deco.dpi(c, 6)))
+                            .filterNotNull().joinToString(" · "), Nova.DIM, 8f).apply { maxLines = 1 }, Kit.lp(top = Nova.dpi(c, 6)))
                     }, Kit.lp(0, weight = 1f))
-                    addView(Kit.iconButton(c, LineIcon.Kind.SHARE, "Share", 40) { a.shareBackup(meta) }, LinearLayout.LayoutParams(Deco.dpi(c, 40), Deco.dpi(c, 40)).apply { marginStart = Deco.dpi(c, 8) })
-                    addView(Kit.iconButton(c, LineIcon.Kind.TRASH, "Delete", 40) { a.confirmDelete(meta) }, LinearLayout.LayoutParams(Deco.dpi(c, 40), Deco.dpi(c, 40)).apply { marginStart = Deco.dpi(c, 8) })
+                    addView(Kit.iconButton(c, LineIcon.Kind.SHARE, "Share", 40) { a.shareBackup(meta) }, LinearLayout.LayoutParams(Nova.dpi(c, 40), Nova.dpi(c, 40)).apply { marginStart = Nova.dpi(c, 8) })
+                    addView(Kit.iconButton(c, LineIcon.Kind.TRASH, "Delete", 40) { a.confirmDelete(meta) }, LinearLayout.LayoutParams(Nova.dpi(c, 40), Nova.dpi(c, 40)).apply { marginStart = Nova.dpi(c, 8) })
                 })
-                addView(TicketDivider(c), LinearLayout.LayoutParams(Kit.MATCH, Deco.dpi(c, 18)).apply {
-                    topMargin = Deco.dpi(c, 14)
-                    marginStart = -Deco.dpi(c, CARD_PAD)
-                    marginEnd = -Deco.dpi(c, CARD_PAD)
+                addView(TicketDivider(c), LinearLayout.LayoutParams(Kit.MATCH, Nova.dpi(c, 18)).apply {
+                    topMargin = Nova.dpi(c, 14)
+                    marginStart = -Nova.dpi(c, CARD_PAD)
+                    marginEnd = -Nova.dpi(c, CARD_PAD)
                 })
                 val recipes = a.session.store.settings(meta)?.customSlots.orEmpty().filter { it.name.isNotBlank() }
-                addView(FlowLayout(c, Deco.dpi(c, 6), Deco.dpi(c, 6)).apply {
-                    if (recipes.isEmpty()) addView(Kit.label(c, "No custom recipes", Deco.DIM, 8f))
+                addView(FlowLayout(c, Nova.dpi(c, 6), Nova.dpi(c, 6)).apply {
+                    if (recipes.isEmpty()) addView(Kit.label(c, "No custom recipes", Nova.DIM, 8f))
                     recipes.forEach { r ->
-                        addView(Kit.label(c, "${r.label} ${r.name}", Deco.TEXT_SOFT, 8f).apply {
+                        addView(Kit.label(c, "${r.label} ${r.name}", Nova.TEXT_SOFT, 8f).apply {
                             gravity = Gravity.CENTER
-                            minHeight = Deco.dpi(c, 26)
-                            setPadding(Deco.dpi(c, 10), 0, Deco.dpi(c, 10), 0)
-                            background = Deco.glass(c, 8f, GlassDrawable.Tone.WELL)
+                            minHeight = Nova.dpi(c, 26)
+                            setPadding(Nova.dpi(c, 10), 0, Nova.dpi(c, 10), 0)
+                            background = Nova.glass(c, 8f, Nova.Tone.WELL)
                         })
                     }
-                }, Kit.lp(top = Deco.dpi(c, 12)))
+                }, Kit.lp(top = Nova.dpi(c, 12)))
                 val restore = Kit.button(c, "Restore to the camera", Kit.Style.SECONDARY, LineIcon.Kind.UPLOAD) { a.confirmRestore(meta) }
                 Kit.setEnabled(restore, restoreAllowed)
-                addView(restore, Kit.lp(top = Deco.dpi(c, 14)))
-            }, Kit.lp(bottom = Deco.dpi(c, 12)))
+                addView(restore, Kit.lp(top = Nova.dpi(c, 14)))
+            }, Kit.lp(bottom = Nova.dpi(c, 12)))
         }
     }
 }

@@ -159,46 +159,54 @@ says so once and suggests turning Location sync off.
 
 ### Layout
 
-**Glass, kept quiet and a little solid**: cards are charcoal glass that only just lets the stage
-through, a touch lighter at the top left, deeper at the bottom, with fine grain and a hairline
-rim that's brightest at the corners that catch the light. The glass picks up the stage's own light
-behind it (the moving key light and ceiling lamps), faintly, and its rim warms a little where the
-key light falls.
+**Nova, Worldly's visual language**, as in LotoLab, SAB Monitor and the Deco launcher. The room
+behind everything is **pure black**. Cards are **deep navy glass that reads by its edges**: a faint
+sheen, a fine frost, and an icy rim brightest at the top left, where a corner catches the light.
+There's **one light**, Worldly's ice (#8FCBFF), for what's on and what's live: the page's main
+action, a chosen chip, the shutter, the switch when it's on, the slider, the shutter-count ring.
+**Green means fine and amber means "needs a look"**, always with words. Nothing else is
+coloured, and there's no red.
 
-**Rounded squares, kept tight**: cards 13 dp, tiles 11, buttons, chips and the switch 12, the
-tab bar 20; small actions are small squares of glass with fuller corners. The key action of a
-screen is solid amber; on/off settings are switches; button labels stay on one line, shrinking to
-fit. A segmented control switches sections and filters (Camera / Library / Lab, the Lab's five
-groups, the Library's All / Film stocks / Cinema / My recipes), the chosen one a lighter pane.
-Only the shutter (a camera's round button) and the status lamps are round. In the Lab the preview
-is kept short (150–200 dp) so the settings under it have room.
+**The head** is the face in a glass ring, as in Worldly. It's focused while the app works, glad
+when the camera answers, worried when it doesn't, and it winks when you change tabs. Beside it are
+the camera's name in white capitals, how it's reached on a line underneath, and the log as a
+round dark button. **The tab bar** is frosted glass docked at the bottom, with a hairline along
+its top. The pages scroll under it and show through, blurred. The open tab is white, the others
+slate, and the page fades in as you switch.
 
-**Everything lines up**: every shape fills its bounds exactly (no glow reserved around the amber
-key, a chosen chip or the shutter), so edges meet the page margins and gaps are even. A set of
-choices (grain, Color Chrome, dynamic range, the location interval) is a row of equal cells across
-the full width, in even rows when it needs more than one; the chosen one is lit, never resized.
+**Shapes**: cards and tiles 22 dp, controls 12. The page's main action is **lit** (solid in the
+light, with near-black ink). Everything else is **dark** navy glass with an icy rim, and icon-only
+actions are round. A **segmented control** switches sections and filters (Camera / Library /
+Lab, the Lab's five groups, the Library's All / Film stocks / Cinema / My recipes): a recessed
+track whose chosen option is white on a raised pill that slides to it. Inputs are recessed wells
+that take the light while you type. Big readings (the shutter count, the remote's exposure, a
+backup's date) are in **polished silver**. Something that can't be used shows at 40%, never in
+another colour. In the Lab the preview is kept short (150–200 dp) so the settings under it have
+room.
 
-The **tab bar floats** over the page, the chosen tab a lighter pane. Status lights are small lamps
-with a glow, the remote's exposure scale is a row of thin marks with the value lit, Equipment shows
-the shutter's actuations as a **ring of 60 lamps** lit to the share of its rated life, and backups
+**Everything lines up**: every shape fills its bounds exactly, so edges meet the page margins
+(18 dp) and gaps are even. A set of choices (grain, Color Chrome, dynamic range, the location
+interval) is a row of equal cells across the full width, in even rows when it needs more than
+one; the chosen one is lit, never resized. Status lights are small dots with a soft bloom, the
+remote's exposure scale is a row of thin marks with the value in the light, Equipment shows the
+shutter's actuations as a **ring of 60 lamps** lit to the share of its rated life, and backups
 are dated tickets with their recipes as chips. **Icons are solid**: filled shapes with their
-details cut out, drawn in code, through the tab bar, buttons, tiles and settings rows. While the
-camera is on Wi-Fi, the header still names it and says how it's reached ("Remote · Wi-Fi").
+details cut out, drawn in code. While the camera is on Wi-Fi, the head still names it and says
+how it's reached ("Remote · Wi-Fi").
 
 ### Look
 
-The app uses the Deco "light in fog" design language from Worldly and the Deco launcher: a night
-stage in haze, glass panels with hairline edges, one amber key light ("lit" means on), and spaced
-bold capital labels, set in **Carbon+** like Worldly, SAB Monitor and the Deco launcher
-(`app/src/main/assets/fonts/`). The layout borrows the restraint of medium-format camera software:
-generous margins, big numerals for the readings that matter, small labels and hairline rules.
+Type is **Futura 100**, as in Worldly: Text Medium for reading and Bold for spaced capital labels
+and titles (`app/src/main/assets/fonts/`). Sizes are drawn at the capital height they had in
+Carbon+, the font before. The drawing is Worldly's own: `Stage`, `Scene`, `Optics`, `Theme`,
+`GlassBar` and `Face` are ported from LotoLab, and `ui/Nova.kt` is the app's way in. The layout
+keeps the restraint of medium-format camera software: generous margins, big figures for the
+readings that matter, small labels and hairline rules.
 
-The launcher icon is Mount Fuji in the same family as Worldly's and the Deco launcher's icons
-(rendered from `assets/icon-*.svg` by `assets/render-icons.js`).
-
-Behind every screen is Worldly's stage: two slow washes of amber light, fog banks drifting
-through, a row of ceiling lamps running a slow chase, and fine grain. It animates only while the
-app is in front.
+The launcher icon is Nova's **crystal ball** with a camera in it, in the same family as Worldly's,
+LotoLab's, SAB Monitor's and the Deco launcher's. The camera's body is cut in clear glass, its
+lens and viewfinder catch the ice light, and the barrel, dial and shutter button are polished
+silver. It's drawn by `assets/make_icon.py`, along with its themed-icon silhouette.
 
 ---
 
@@ -346,8 +354,9 @@ app/src/main/java/com/fujiapp/remote/
 ├── util/                  AppLog (recorder), LogExporter (Downloads), AppSettings, PhoneLocation
 ├── CameraSession.kt       Scan → connect → pair → register → live status / features / transfers
 ├── App.kt                 Holds the session, starts the recorder, records crashes
-└── ui/                    Deco (design system), Kit (view builders), StageView (the hazy stage),
-                           MainActivity, RecipeFlow (load into a slot), one class per screen
+└── ui/                    Nova (the look's way in), Kit (view builders), Stage/Scene/Theme/GlassBar/Face
+                           (Nova's drawing, from Worldly), MainActivity, RecipeFlow (load into a slot),
+                           one class per screen
 ```
 
 ---

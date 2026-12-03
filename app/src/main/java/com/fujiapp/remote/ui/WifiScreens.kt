@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 /** Browse the card and download pictures, over the camera's Wi-Fi. */
 class PhotosScreen(private val a: MainActivity) {
     private val c = a
-    private val status = Kit.text(c, null, 14f, Deco.MUTED)
+    private val status = Kit.text(c, null, 14f, Nova.MUTED)
     private val progress = Kit.progress(c)
     private val grid = Kit.column(c)
     private val selected = LinkedHashSet<Int>()
@@ -33,19 +33,19 @@ class PhotosScreen(private val a: MainActivity) {
     val view: View = Kit.page(c, Kit.column(c).apply {
         addView(Kit.row(c).apply {
             addView(Kit.column(c).apply {
-                addView(Kit.label(c, "Over Wi-Fi", Deco.DIM))
-                addView(Kit.text(c, "Photos", 30f), Kit.lp(top = Deco.dpi(c, 10)))
+                addView(Kit.label(c, "Over Wi-Fi", Nova.DIM))
+                addView(Kit.text(c, "Photos", 30f), Kit.lp(top = Nova.dpi(c, 10)))
             }, Kit.lp(0, weight = 1f))
             addView(Kit.iconButton(c, LineIcon.Kind.CLOSE, "Close") { a.closeCameraPage() })
-        }, Kit.lp(top = Deco.dpi(c, 4)))
-        addView(status, Kit.lp(top = Deco.dpi(c, 14)))
-        addView(progress, Kit.lp(top = Deco.dpi(c, 10)))
+        }, Kit.lp(top = Nova.dpi(c, 4)))
+        addView(status, Kit.lp(top = Nova.dpi(c, 14)))
+        addView(progress, Kit.lp(top = Nova.dpi(c, 10)))
         addView(Kit.row(c).apply {
-            addView(importSelected, Kit.lp(0, weight = 1f).apply { marginEnd = Deco.dpi(c, 10) })
+            addView(importSelected, Kit.lp(0, weight = 1f).apply { marginEnd = Nova.dpi(c, 10) })
             addView(importNewest, Kit.lp(0, weight = 1f))
-        }, Kit.lp(top = Deco.dpi(c, 16)))
-        addView(grid, Kit.lp(top = Deco.dpi(c, 12)))
-        addView(more, Kit.lp(top = Deco.dpi(c, 8)))
+        }, Kit.lp(top = Nova.dpi(c, 16)))
+        addView(grid, Kit.lp(top = Nova.dpi(c, 12)))
+        addView(more, Kit.lp(top = Nova.dpi(c, 8)))
     })
 
     private fun selectedPhotos() = a.wifi.photos.value.filter { it.photo.handle in selected }.map { it.photo }
@@ -72,7 +72,7 @@ class PhotosScreen(private val a: MainActivity) {
             WifiPhase.Photos -> w.progress.value ?: "${w.totalOnCard} pictures on the card. Tap to select."
             else -> "Not connected."
         }
-        status.setTextColor(if (phase is WifiPhase.Failed) Deco.RED else Deco.MUTED)
+        status.setTextColor(if (phase is WifiPhase.Failed) Nova.AMBER else Nova.MUTED)
         val ready = phase == WifiPhase.Photos
         Kit.setEnabled(importSelected, ready && selected.isNotEmpty())
         importSelected.text = if (selected.isEmpty()) "Download selected" else "Download ${selected.size}"
@@ -90,24 +90,24 @@ class PhotosScreen(private val a: MainActivity) {
         list.chunked(3).forEach { rowItems ->
             grid.addView(Kit.row(c).apply {
                 rowItems.forEachIndexed { i, cp ->
-                    addView(tile(cp), LinearLayout.LayoutParams(0, Kit.WRAP, 1f).apply { if (i > 0) marginStart = Deco.dpi(c, 6) })
+                    addView(tile(cp), LinearLayout.LayoutParams(0, Kit.WRAP, 1f).apply { if (i > 0) marginStart = Nova.dpi(c, 6) })
                 }
-                repeat(3 - rowItems.size) { addView(View(c), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = Deco.dpi(c, 6) }) }
-            }, Kit.lp(bottom = Deco.dpi(c, 6)))
+                repeat(3 - rowItems.size) { addView(View(c), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = Nova.dpi(c, 6) }) }
+            }, Kit.lp(bottom = Nova.dpi(c, 6)))
         }
     }
 
     private fun tile(cp: CardPhoto): View = Kit.column(c).apply {
         val on = cp.photo.handle in selected
-        background = if (on) Deco.lit(c, 10f) else Deco.glass(c, 10f)
-        val inset = Deco.dpi(c, 6)
+        background = if (on) Nova.lit(c, 10f) else Nova.glass(c, 10f)
+        val inset = Nova.dpi(c, 6)
         setPadding(inset, inset, inset, inset)
         addView(ImageView(c).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             adjustViewBounds = false
-            if (cp.thumb != null) setImageBitmap(cp.thumb) else setBackgroundColor(Deco.SURFACE)
-        }, LinearLayout.LayoutParams(Kit.MATCH, Deco.dpi(c, 78)))
-        addView(Kit.label(c, cp.photo.name, if (cp.imported) Deco.GREEN else Deco.DIM, 8f).apply { maxLines = 1 }, Kit.lp(top = Deco.dpi(c, 6)))
+            if (cp.thumb != null) setImageBitmap(cp.thumb) else setBackgroundColor(Nova.SURFACE)
+        }, LinearLayout.LayoutParams(Kit.MATCH, Nova.dpi(c, 78)))
+        addView(Kit.label(c, cp.photo.name, if (cp.imported) Nova.GREEN else Nova.DIM, 8f).apply { maxLines = 1 }, Kit.lp(top = Nova.dpi(c, 6)))
         isClickable = true
         setOnClickListener {
             if (!selected.remove(cp.photo.handle)) selected.add(cp.photo.handle)
@@ -125,7 +125,7 @@ class PhotosScreen(private val a: MainActivity) {
  */
 class RemoteScreen(private val a: MainActivity) {
     private val c = a
-    private val status = Kit.text(c, null, 13f, Deco.MUTED)
+    private val status = Kit.text(c, null, 13f, Nova.MUTED)
     private val progress = Kit.progress(c)
     private val live = TapImageView(c).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
@@ -133,7 +133,7 @@ class RemoteScreen(private val a: MainActivity) {
         contentDescription = "Live view. Tap to focus there."
     }
     private val marker = View(c).apply {
-        background = RoundedDrawable(0x1FEB9438, Deco.AMBER_LIGHT, Deco.dp(c, 2f), Deco.dp(c, 9f))
+        background = RoundedDrawable(Scene.alpha(Nova.KEY, 0.12f), Nova.KEY, Nova.dp(c, 2f), Nova.dp(c, 9f))
         visibility = View.GONE
     }
     /** The picture just taken, shown for a moment over the live view. */
@@ -144,44 +144,44 @@ class RemoteScreen(private val a: MainActivity) {
         contentDescription = "The picture just taken"
     }
     /** "Saving", over the live view while the camera finishes a shot. */
-    private val saving = Kit.label(c, "Saving…", Deco.AMBER_LIGHT, 10f).apply {
+    private val saving = Kit.label(c, "Saving…", Nova.KEY, 10f).apply {
         gravity = Gravity.CENTER
-        background = Deco.glass(c, -1f, GlassDrawable.Tone.BAR)
-        setPadding(Deco.dpi(c, 18), Deco.dpi(c, 10), Deco.dpi(c, 18), Deco.dpi(c, 10))
+        background = Nova.glass(c, -1f, Nova.Tone.BAR)
+        setPadding(Nova.dpi(c, 18), Nova.dpi(c, 10), Nova.dpi(c, 18), Nova.dpi(c, 10))
         visibility = View.GONE
     }
     /** The live view set into its glass card: an even glass margin, rounded to match. */
     private val frame = FrameLayout(c).apply {
-        background = Deco.glass(c, Layouts.CARD_RADIUS)
-        val pad = Deco.dpi(c, FRAME_PAD_DP)
+        background = Nova.glass(c, Layouts.CARD_RADIUS)
+        val pad = Nova.dpi(c, FRAME_PAD_DP)
         setPadding(pad, pad, pad, pad)
-        addView(RoundedFrame(c, Deco.dp(c, Layouts.CARD_RADIUS - FRAME_PAD_DP)).apply {
+        addView(RoundedFrame(c, Nova.dp(c, Layouts.CARD_RADIUS - FRAME_PAD_DP)).apply {
             addView(live, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
             addView(postview, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
-            addView(marker, FrameLayout.LayoutParams(Deco.dpi(c, MARKER_DP), Deco.dpi(c, MARKER_DP)))
+            addView(marker, FrameLayout.LayoutParams(Nova.dpi(c, MARKER_DP), Nova.dpi(c, MARKER_DP)))
             addView(saving, FrameLayout.LayoutParams(Kit.WRAP, Kit.WRAP, Gravity.CENTER))
         }, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
     }
 
     // The readout (Hasselblad rear screen).
-    private val topLine = Kit.label(c, "", Deco.MUTED, 9f).apply { maxLines = 1 }
-    private val battery = Kit.label(c, "", Deco.MUTED, 9f).apply { gravity = Gravity.END }
-    private val batteryLed = Kit.led(c, Deco.AMBER, 15)
+    private val topLine = Kit.label(c, "", Nova.MUTED, 9f).apply { maxLines = 1 }
+    private val battery = Kit.label(c, "", Nova.MUTED, 9f).apply { gravity = Gravity.END }
+    private val batteryLed = Kit.led(c, Nova.GREEN, 15)
     private val apertureValue = big().apply { gravity = Gravity.CENTER }
     private val shutterValue = big().apply { gravity = Gravity.CENTER }
-    private val isoValue = Kit.label(c, "", Deco.TEXT, 12f).apply {
+    private val isoValue = Kit.label(c, "", Nova.TEXT, 12f).apply {
         gravity = Gravity.END
         maxLines = 1
         letterSpacing = 0.12f
     }
     private val evScale = EvScale(c)
-    private val evValue = Kit.label(c, "EV 0", Deco.TEXT_SOFT, 8f).apply { gravity = Gravity.CENTER }
-    private val modeValue = Kit.text(c, "—", 20f, Deco.TEXT, bold = true).apply { letterSpacing = 0.2f }
-    private val shotsValue = Kit.text(c, "", 15f, Deco.TEXT_SOFT, bold = true).apply {
+    private val evValue = Kit.label(c, "EV 0", Nova.TEXT_SOFT, 8f).apply { gravity = Gravity.CENTER }
+    private val modeValue = Kit.text(c, "—", 20f, Nova.TEXT, bold = true).apply { letterSpacing = 0.2f }
+    private val shotsValue = Kit.text(c, "", 15f, Nova.TEXT_SOFT, bold = true).apply {
         gravity = Gravity.END or Gravity.CENTER_VERTICAL
-        val size = Deco.dpi(c, 16)
-        setCompoundDrawablesRelative(IconDrawable(LineIcon.Kind.SHOTS, Deco.MUTED, c).apply { setBounds(0, 0, size, size) }, null, null, null)
-        compoundDrawablePadding = Deco.dpi(c, 8)
+        val size = Nova.dpi(c, 16)
+        setCompoundDrawablesRelative(IconDrawable(LineIcon.Kind.SHOTS, Nova.MUTED, c).apply { setBounds(0, 0, size, size) }, null, null, null)
+        compoundDrawablePadding = Nova.dpi(c, 8)
     }
     private val apertureDown = Kit.iconButton(c, LineIcon.Kind.CHEVRON_LEFT, "Smaller aperture number", STEP_DP) { a.wifi.stepAperture(false) }
     private val apertureUp = Kit.iconButton(c, LineIcon.Kind.CHEVRON_RIGHT, "Larger aperture number", STEP_DP) { a.wifi.stepAperture(true) }
@@ -212,14 +212,14 @@ class RemoteScreen(private val a: MainActivity) {
         // What's happening, and the way out; the header above names the camera and the link.
         addView(Kit.row(c).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(status, Kit.lp(0, weight = 1f).apply { marginEnd = Deco.dpi(c, 12) })
+            addView(status, Kit.lp(0, weight = 1f).apply { marginEnd = Nova.dpi(c, 12) })
             addView(Kit.iconButton(c, LineIcon.Kind.CLOSE, "Close the remote", 40) { a.closeCameraPage() })
         })
-        addView(progress, Kit.lp(top = Deco.dpi(c, 4)))
-        addView(frame, LinearLayout.LayoutParams(Kit.MATCH, Deco.dpi(c, LIVE_DP)).apply { topMargin = Deco.dpi(c, 8) })
+        addView(progress, Kit.lp(top = Nova.dpi(c, 4)))
+        addView(frame, LinearLayout.LayoutParams(Kit.MATCH, Nova.dpi(c, LIVE_DP)).apply { topMargin = Nova.dpi(c, 8) })
         // The readout, as a camera's rear screen.
         addView(Layouts.hero(c).apply {
-            setPadding(Deco.dpi(c, 16), Deco.dpi(c, 14), Deco.dpi(c, 16), Deco.dpi(c, 12))
+            setPadding(Nova.dpi(c, 16), Nova.dpi(c, 14), Nova.dpi(c, 16), Nova.dpi(c, 12))
             addView(Kit.row(c).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(topLine, Kit.lp(0, weight = 1f))
@@ -233,37 +233,37 @@ class RemoteScreen(private val a: MainActivity) {
                 addView(valueGroup(apertureValue, apertureDown, apertureUp, apertureAuto, Gravity.START), Kit.lp(Kit.WRAP))
                 addView(View(c), Kit.lp(0, weight = 1f))
                 addView(valueGroup(shutterValue, shutterDown, shutterUp, shutterAuto, Gravity.END), Kit.lp(Kit.WRAP))
-            }, Kit.lp(top = Deco.dpi(c, 12)))
+            }, Kit.lp(top = Nova.dpi(c, 12)))
             addView(Kit.row(c).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(Kit.iconButton(c, LineIcon.Kind.CHEVRON_LEFT, "Less exposure", STEP_DP) { a.wifi.stepExposure(false) })
                 addView(Kit.column(c).apply {
-                    addView(evScale, LinearLayout.LayoutParams(Kit.MATCH, Deco.dpi(c, 28)))
-                    addView(evValue, Kit.lp(top = Deco.dpi(c, 3)))
+                    addView(evScale, LinearLayout.LayoutParams(Kit.MATCH, Nova.dpi(c, 28)))
+                    addView(evValue, Kit.lp(top = Nova.dpi(c, 3)))
                 }, Kit.lp(0, weight = 1f).apply {
-                    marginStart = Deco.dpi(c, 6)
-                    marginEnd = Deco.dpi(c, 6)
+                    marginStart = Nova.dpi(c, 6)
+                    marginEnd = Nova.dpi(c, 6)
                 })
                 addView(Kit.iconButton(c, LineIcon.Kind.CHEVRON_RIGHT, "More exposure", STEP_DP) { a.wifi.stepExposure(true) })
                 addView(Kit.column(c).apply {
                     gravity = Gravity.END
-                    addView(Kit.label(c, "ISO", Deco.DIM, 8f))
-                    addView(isoValue, Kit.lp(Kit.WRAP, top = Deco.dpi(c, 5)))
-                }, Kit.lp(Kit.WRAP).apply { marginStart = Deco.dpi(c, 12) })
-            }, Kit.lp(top = Deco.dpi(c, 12)))
-            addView(Kit.hairline(c), Kit.lp(top = Deco.dpi(c, 12)))
+                    addView(Kit.label(c, "ISO", Nova.DIM, 8f))
+                    addView(isoValue, Kit.lp(Kit.WRAP, top = Nova.dpi(c, 5)))
+                }, Kit.lp(Kit.WRAP).apply { marginStart = Nova.dpi(c, 12) })
+            }, Kit.lp(top = Nova.dpi(c, 12)))
+            addView(Kit.hairline(c), Kit.lp(top = Nova.dpi(c, 12)))
             addView(Kit.row(c).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(modeValue, Kit.lp(0, weight = 1f))
                 addView(shotsValue, Kit.lp(Kit.WRAP))
-            }, Kit.lp(top = Deco.dpi(c, 10)))
-        }, Kit.lp(top = Deco.dpi(c, 10)))
-        addView(Layouts.tileRow(c, listOf(filmTile, wbTile, flashTile, timerTile, isoTile)), Kit.lp(top = Deco.dpi(c, 12)))
+            }, Kit.lp(top = Nova.dpi(c, 10)))
+        }, Kit.lp(top = Nova.dpi(c, 10)))
+        addView(Layouts.tileRow(c, listOf(filmTile, wbTile, flashTile, timerTile, isoTile)), Kit.lp(top = Nova.dpi(c, 12)))
         addView(Kit.row(c).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(focusButton, Kit.lp(0, weight = 1f).apply { marginEnd = Deco.dpi(c, 14) })
-            addView(shutterButton, LinearLayout.LayoutParams(Deco.dpi(c, SHUTTER_DP), Deco.dpi(c, SHUTTER_DP)))
-        }, Kit.lp(top = Deco.dpi(c, 10)))
+            addView(focusButton, Kit.lp(0, weight = 1f).apply { marginEnd = Nova.dpi(c, 14) })
+            addView(shutterButton, LinearLayout.LayoutParams(Nova.dpi(c, SHUTTER_DP), Nova.dpi(c, SHUTTER_DP)))
+        }, Kit.lp(top = Nova.dpi(c, 10)))
     })
 
     init {
@@ -275,11 +275,11 @@ class RemoteScreen(private val a: MainActivity) {
         }
     }
 
-    private fun big() = Kit.text(c, "—", 32f, Deco.TEXT, bold = true).apply {
+    private fun big() = Kit.figure(c, "—", 32f).apply {
         maxLines = 1
         gravity = Gravity.CENTER
         // Between its two steps the value shrinks rather than wraps (1/4000 is long).
-        setAutoSizeTextTypeUniformWithConfiguration(16, 32, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
+        Nova.autoSize(this, 16, 32)
     }
 
     /**
@@ -291,20 +291,20 @@ class RemoteScreen(private val a: MainActivity) {
         addView(Kit.row(c).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(down)
-            addView(value, LinearLayout.LayoutParams(Deco.dpi(c, VALUE_DP), Deco.dpi(c, 44)).apply {
-                marginStart = Deco.dpi(c, 2)
-                marginEnd = Deco.dpi(c, 2)
+            addView(value, LinearLayout.LayoutParams(Nova.dpi(c, VALUE_DP), Nova.dpi(c, 44)).apply {
+                marginStart = Nova.dpi(c, 2)
+                marginEnd = Nova.dpi(c, 2)
             })
             addView(up)
         }, Kit.lp(Kit.WRAP))
-        addView(auto, Kit.lp(Kit.WRAP).apply { topMargin = Deco.dpi(c, 6) })
+        addView(auto, Kit.lp(Kit.WRAP).apply { topMargin = Nova.dpi(c, 6) })
     }
 
     /** "AUTO", lit: the camera picks this value. */
-    private fun autoBadge(): View = Kit.label(c, "Auto", Deco.AMBER_LIGHT, 10f).apply {
+    private fun autoBadge(): View = Kit.label(c, "Auto", Nova.INK, 10f).apply {
         gravity = Gravity.CENTER
-        background = Deco.lit(c, 10f)
-        setPadding(Deco.dpi(c, 18), Deco.dpi(c, 9), Deco.dpi(c, 18), Deco.dpi(c, 9))
+        background = Nova.lit(c, 10f)
+        setPadding(Nova.dpi(c, 18), Nova.dpi(c, 9), Nova.dpi(c, 18), Nova.dpi(c, 9))
         visibility = View.GONE
         contentDescription = "Set by the camera"
     }
@@ -332,7 +332,7 @@ class RemoteScreen(private val a: MainActivity) {
     }
 
     private fun shutter(): View = View(c).apply {
-        background = Deco.pressable(ShutterDrawable(c), ShutterDrawable(c, pressed = true))
+        background = Nova.pressable(ShutterDrawable(c), ShutterDrawable(c, pressed = true))
         contentDescription = "Take a picture"
         isClickable = true
         setOnClickListener {
@@ -359,7 +359,7 @@ class RemoteScreen(private val a: MainActivity) {
 
     private fun placeMarker(at: Pair<Float, Float>?) {
         markerAt = at
-        val size = Deco.dpi(c, MARKER_DP)
+        val size = Nova.dpi(c, MARKER_DP)
         val d = live.drawable
         var x = (live.width - size) / 2f
         var y = (live.height - size) / 2f
@@ -398,7 +398,7 @@ class RemoteScreen(private val a: MainActivity) {
             WifiPhase.Remote -> w.note.value ?: "Tap the picture to focus there, the round button to shoot."
             else -> "Not connected."
         }
-        status.setTextColor(if (phase is WifiPhase.Failed) Deco.RED else Deco.MUTED)
+        status.setTextColor(if (phase is WifiPhase.Failed) Nova.AMBER else Nova.MUTED)
         val ready = phase == WifiPhase.Remote
         Kit.setEnabled(focusButton, ready)
         listOf(filmTile to FujiWifi.FILM_SIMULATION, wbTile to FujiWifi.WHITE_BALANCE, flashTile to FujiWifi.FLASH, timerTile to FujiWifi.SELF_TIMER).forEach { (t, p) ->
@@ -487,7 +487,7 @@ private class EvScale(c: android.content.Context) : View(c) {
             val near = kotlin.math.abs(k - at)
             val top = h - (if (whole) 16 else 10) * d
             p.strokeWidth = 2 * d
-            p.color = if (near < 1.5f) ((0x66 + (0x40 * (1 - near / 1.5f)).toInt()) shl 24) or (Deco.AMBER_LIGHT and 0xFFFFFF)
+            p.color = if (near < 1.5f) ((0x66 + (0x40 * (1 - near / 1.5f)).toInt()) shl 24) or (Nova.KEY and 0xFFFFFF)
             else if (whole) 0x73D2D4D8 else 0x47D2D4D8
             canvas.drawLine(x, top, x, h - d, p)
         }
@@ -496,7 +496,7 @@ private class EvScale(c: android.content.Context) : View(c) {
         p.color = 0x24EB9438
         canvas.drawLine(x, d * 2, x, h - d, p)
         p.strokeWidth = 3 * d
-        p.color = Deco.AMBER_LIGHT
+        p.color = Nova.KEY
         canvas.drawLine(x, d * 2, x, h - d, p)
     }
 }
