@@ -66,11 +66,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var remoteScreen: RemoteScreen
     private var afterWifiGrant: (() -> Unit)? = null
 
-    private val tabIcons = HashMap<Tab, LineIcon>()
+    private val tabIcons = HashMap<Tab, NovaIcon>()
 
-    private enum class Tab(val title: String, val icon: LineIcon.Kind) {
-        CAMERA("Camera", LineIcon.Kind.SHOTS), RECIPES("Recipes", LineIcon.Kind.FILM), EQUIPMENT("Equipment", LineIcon.Kind.GAUGE),
-        BACKUPS("Backups", LineIcon.Kind.ARCHIVE), SETTINGS("Settings", LineIcon.Kind.GEAR)
+    private enum class Tab(val title: String, val icon: NovaIcon.Kind) {
+        CAMERA("Camera", NovaIcon.Kind.CAMERA), RECIPES("Recipes", NovaIcon.Kind.FILM), EQUIPMENT("Equipment", NovaIcon.Kind.GAUGE),
+        BACKUPS("Backups", NovaIcon.Kind.ARCHIVE), SETTINGS("Settings", NovaIcon.Kind.SETTINGS)
     }
 
     private lateinit var connectScreen: ConnectScreen
@@ -261,14 +261,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         // The tab bar: black under a #333 line, docked at the bottom; each tab a 22 icon over its name (10, capitals),
-        // the open one ink and Bold, the others #8F8F8F. Changing tab, a light glides along the line.
+        // Nova's line icons ([NovaIcon]); the open one ink, Bold and its icon's lines heavier, the others #8F8F8F.
+        // Changing tab, a light glides along the line.
         val tabBar = GlassBar(c, behind, 0f, true).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP
         }
         dock = tabBar
         for (t in Tab.entries) {
-            val icon = LineIcon(c, t.icon, Nova.OFF)
+            val icon = NovaIcon(c, t.icon, Nova.OFF)
             tabIcons[t] = icon
             val label = Kit.label(c, t.title, Nova.OFF, 10f).apply {
                 gravity = Gravity.CENTER
@@ -348,7 +349,10 @@ class MainActivity : AppCompatActivity() {
             val on = k == t
             v.second.setTextColor(if (on) Nova.ON else Nova.OFF)
             v.second.typeface = if (on) Nova.bold(this) else Nova.regular(this)
-            tabIcons[k]?.tint = if (on) Nova.ON else Nova.OFF
+            tabIcons[k]?.apply {
+                tint = if (on) Nova.ON else Nova.OFF
+                chosen = on
+            }
         }
         if (t == Tab.BACKUPS) backupsScreen.refreshList()
         render()
