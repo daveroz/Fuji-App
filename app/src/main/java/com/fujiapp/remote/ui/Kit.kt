@@ -3,7 +3,6 @@ package com.fujiapp.remote.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Typeface
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -21,13 +20,13 @@ import com.fujiapp.remote.model.CameraInfo
 /** Small view builders for the Nova look, so every screen is put together the same way. */
 object Kit {
 
-    /** Nova's page: 18 at the sides. */
-    const val PAGE_MARGIN = 18
+    /** Nova's page: 16 at the sides. */
+    const val PAGE_MARGIN = 16
     private const val PANEL_RADIUS = Nova.CARD_RADIUS
-    /** Room at the foot of a page for the tab bar docked under it (70 dp, and a little air). */
+    /** Room at the foot of a page for the tab bar docked under it (72 dp, and a little air). */
     const val TAB_SPACE = 92
-    /** The least room that clears the tab bar (70 dp and a little), for screens short of height. */
-    const val TAB_CLEAR = 78
+    /** The least room that clears the tab bar (72 dp and a little), for screens short of height. */
+    const val TAB_CLEAR = 80
 
     val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
     val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -49,15 +48,15 @@ object Kit {
             setLineSpacing(Nova.dp(c, 3f), 1f)
         }
 
-    /** A big figure in polished silver: white at the top of the figures turning to a cool silver at their foot. */
+    /** A big figure: ink, Bold, tabular, tracked in a little (−0.02em), as the display's. */
     fun figure(c: Context, value: CharSequence? = null, sizeSp: Float = 56f): TextView =
         Theme.Chrome(c).apply {
             text = value
             setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp) // Chrome draws it at Futura's size itself
-            setTextColor(0xFFFFFFFF.toInt())
+            setTextColor(Nova.TEXT)
             typeface = Nova.bold(c)
             includeFontPadding = false
-            letterSpacing = 0.01f
+            letterSpacing = -0.02f
         }
 
     fun label(c: Context, value: String, color: Int = Nova.MUTED, sizeSp: Float = 11f) =
@@ -74,20 +73,26 @@ object Kit {
         gravity = Gravity.CENTER_VERTICAL
     }
 
-    /** A hairline: ice, 7%. */
+    /** A hairline: #262626, 1 px. */
     fun hairline(c: Context, color: Int = Nova.BORDER_SOFT) = View(c).apply {
         setBackgroundColor(color)
-        layoutParams = LinearLayout.LayoutParams(MATCH, Math.max(1, Math.round(Nova.dp(c, 0.7f))))
+        layoutParams = LinearLayout.LayoutParams(MATCH, Math.max(1, Math.round(Nova.dp(c, 1f))))
     }
 
-    /** A section heading: bold capitals in muted grey, 30 above and 12 below, 4 in from the card's edge. */
-    fun sectionTitle(c: Context, title: String) = label(c, title, Nova.MUTED, 11.4f).apply {
-        layoutParams = lp(top = Nova.dpi(c, 30), bottom = Nova.dpi(c, 12))
-        setPadding(Nova.dpi(c, 4), 0, 0, 0)
+    /** A section heading: 13, Bold, spaced capitals (+0.1em), soft; 28 above and 12 below. */
+    fun sectionTitle(c: Context, title: String) = TextView(c).apply {
+        text = title
+        isAllCaps = true
+        typeface = Nova.bold(c)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+        letterSpacing = 0.1f
+        setTextColor(Nova.TEXT_SOFT)
+        includeFontPadding = false
+        layoutParams = lp(top = Nova.dpi(c, 28), bottom = Nova.dpi(c, 12))
     }
 
-    /** A card to put rows in: navy glass that reads by its icy rim. */
-    fun panel(c: Context, padH: Int = 18, padV: Int = 4) = column(c).apply {
+    /** A card to put rows in: flat #111, square. */
+    fun panel(c: Context, padH: Int = 16, padV: Int = 4) = column(c).apply {
         background = Nova.glass(c, PANEL_RADIUS)
         setPadding(Nova.dpi(c, padH), Nova.dpi(c, padV), Nova.dpi(c, padH), Nova.dpi(c, padV))
     }
@@ -116,17 +121,17 @@ object Kit {
         })
     }
 
-    /** A strip of big readings side by side, like an exposure readout. */
+    /** A strip of readouts side by side, as the display's: a label (10, capitals) over its figure (17), #262626 between. */
     fun readoutStrip(c: Context, items: List<Pair<String, String>>): View = row(c).apply {
         background = Nova.glass(c, PANEL_RADIUS)
         setPadding(0, Nova.dpi(c, 16), 0, Nova.dpi(c, 16))
         items.forEachIndexed { i, (label, value) ->
-            if (i > 0) addView(View(c).apply { setBackgroundColor(Nova.BORDER) }, LinearLayout.LayoutParams(Math.max(1, Nova.dpi(c, 1)), Nova.dpi(c, 36)))
+            if (i > 0) addView(View(c).apply { setBackgroundColor(Nova.BORDER_SOFT) }, LinearLayout.LayoutParams(Math.max(1, Nova.dpi(c, 1)), Nova.dpi(c, 36)))
             addView(column(c).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
-                addView(label(c, label, Nova.DIM, 10f))
+                addView(label(c, label, Nova.MUTED, 10f))
                 addView(
-                    text(c, value, 17f, Nova.TEXT, bold = true).apply {
+                    text(c, value, 17f / Nova.FONT_SCALE, Nova.TEXT).apply {
                         gravity = Gravity.CENTER
                         maxLines = 1
                         ellipsize = TextUtils.TruncateAt.END
@@ -140,9 +145,9 @@ object Kit {
     enum class Style { PRIMARY, SECONDARY, QUIET }
 
     /**
-     * A button: lit, solid in the light (primary: the page's main action), dark navy glass with an icy rim
-     * (secondary), or words alone (quiet). Its label stays on one line, shrinking to fit a narrow button rather than
-     * wrapping. [compact] is 44 dp tall instead of 52, for screens that need the room.
+     * A button, square: filled in ink with black words (primary: the page's main action), a 1 px #333 line (secondary),
+     * or words alone (quiet). Capitals, 12, Bold, +0.1em. Its label stays on one line, shrinking to fit a narrow button
+     * rather than wrapping. [compact] is 44 dp tall instead of 48. It ticks.
      */
     fun button(c: Context, title: String, style: Style = Style.PRIMARY, icon: LineIcon.Kind? = null, compact: Boolean = false, onClick: () -> Unit) = TextView(c).apply {
         text = title
@@ -151,39 +156,49 @@ object Kit {
             Style.SECONDARY -> Nova.TEXT
             Style.QUIET -> Nova.MUTED
         }
-        Nova.label(c, this, 12f, color)
-        letterSpacing = 0.16f
+        isAllCaps = true
+        typeface = Nova.bold(c)
+        setTextColor(color)
+        letterSpacing = 0.1f
         maxLines = 1
-        Nova.autoSize(this, 7, 12)
+        Nova.autoSize(this, 7, 16)
         if (icon != null) {
             val size = Nova.dpi(c, if (compact) 16 else 18)
             setCompoundDrawablesRelative(IconDrawable(icon, color, c).apply { setBounds(0, 0, size, size) }, null, null, null)
             compoundDrawablePadding = Nova.dpi(c, 8)
         }
         gravity = Gravity.CENTER
-        minHeight = Nova.dpi(c, if (compact) 44 else 52)
-        setPadding(Nova.dpi(c, 14), 0, Nova.dpi(c, 14), 0)
+        minHeight = Nova.dpi(c, if (compact) 44 else 48)
+        setPadding(Nova.dpi(c, 18), 0, Nova.dpi(c, 18), 0)
         background = when (style) {
             Style.PRIMARY -> Nova.key(c, -1f)
             Style.SECONDARY -> Nova.dark(c, -1f)
-            Style.QUIET -> Nova.pressable(Nova.box(c, 0, 0, Nova.CONTROL_RADIUS), Theme.dark(c, Nova.CONTROL_RADIUS, true))
+            Style.QUIET -> Nova.pressable(Nova.box(c, 0, 0, 0f), Nova.box(c, Nova.PRESS, 0, 0f))
         }
         isClickable = true
         isFocusable = true
-        setOnClickListener { onClick() }
+        setOnClickListener {
+            Nova.feel(it)
+            onClick()
+        }
     }
 
-    /** A round button for an icon alone, in dark glass: for steps, closing, small actions (44 dp, thumb-sized). */
+    /**
+     * A round button for an icon alone: for steps, closing, small actions (44 dp, thumb-sized). A 1 px #4D4D4D ring;
+     * pressed, it ticks and a light runs once round the ring ([RingDrawable]).
+     */
     fun iconButton(c: Context, icon: LineIcon.Kind, description: String, sizeDp: Int = 44, onClick: () -> Unit): View =
         LineIcon(c, icon, Nova.TEXT).apply {
             val pad = Nova.dpi(c, sizeDp) * 3 / 10
             setPadding(pad, pad, pad, pad)
-            background = Nova.pressable(Nova.bubble(c), Nova.bubble(c, pressed = true))
+            val ring = RingDrawable(c)
+            background = ring
             isClickable = true
             isFocusable = true
             contentDescription = description
             setOnClickListener {
-                performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                Nova.feel(it)
+                ring.run()
                 onClick()
             }
             layoutParams = LinearLayout.LayoutParams(Nova.dpi(c, sizeDp), Nova.dpi(c, sizeDp))
@@ -195,15 +210,14 @@ object Kit {
         v.alpha = if (enabled) 1f else 0.4f
     }
 
-    /** A row's icon in a small disc of dark glass, at the start of a settings row. */
+    /** A row's leading icon (22, soft), at the start of a settings row. */
     fun iconSquare(c: Context, icon: LineIcon.Kind): View = LineIcon(c, icon, Nova.TEXT_SOFT).apply {
-        val pad = Nova.dpi(c, 8)
+        val pad = Nova.dpi(c, 6)
         setPadding(pad, pad, pad, pad)
-        background = Nova.disc(c)
         layoutParams = LinearLayout.LayoutParams(Nova.dpi(c, 34), Nova.dpi(c, 34)).apply { marginEnd = Nova.dpi(c, 14) }
     }
 
-    /** A status lamp: [sizeDp] is the lamp with its glow (the dot is about a third of it). */
+    /** A status dot, square: [sizeDp] is its view (the dot is a third of it). */
     fun led(c: Context, color: Int, sizeDp: Int = 18): View = View(c).apply {
         background = Nova.led(color)
         layoutParams = LinearLayout.LayoutParams(Nova.dpi(c, sizeDp), Nova.dpi(c, sizeDp))
@@ -224,7 +238,12 @@ object Kit {
             }, lp(0, weight = 1f).apply { marginEnd = Nova.dpi(c, 16) })
             addView(switch, LinearLayout.LayoutParams(WRAP, WRAP))
             isClickable = true
-            setOnClickListener { if (isEnabled) onChange(!checked) }
+            setOnClickListener {
+                if (isEnabled) {
+                    Nova.feel(it, Nova.SWITCH)
+                    onChange(!checked)
+                }
+            }
         }
 
         fun set(on: Boolean?) {
@@ -237,23 +256,29 @@ object Kit {
     }
 
     /**
-     * A choice of a few, after Worldly's segmented control: a recessed track with the options side by side, the chosen
-     * one white on a raised pill that slides to it; the others a quiet slate.
+     * A choice of a few, Nova's switch after a car's mode selector: cells side by side stepping black to grey, the lit
+     * frame sliding to the choice with a glint, its word in clay and Bold, the others #8F8F8F. Tap a word or swipe
+     * across; a change ticks.
      */
     class Segmented(c: Context, options: List<String>, private val onPick: (Int) -> Unit) {
         private val items = options.mapIndexed { i, o ->
-            label(c, o, Nova.OFF, 12.5f).apply {
+            TextView(c).apply {
+                text = o
+                isAllCaps = true
+                typeface = Nova.regular(c)
+                setTextColor(Nova.OFF)
+                includeFontPadding = false
                 gravity = Gravity.CENTER
                 maxLines = 1
-                letterSpacing = 0.14f
-                Nova.autoSize(this, 7, 12)
+                letterSpacing = 0.1f
+                Nova.autoSize(this, 7, 16)
                 minHeight = Nova.dpi(c, 42)
-                setPadding(Nova.dpi(c, 4), 0, Nova.dpi(c, 4), 0)
+                setPadding(Nova.dpi(c, 6), 0, Nova.dpi(c, 6), 0)
                 isClickable = true
                 setOnClickListener { onPick(i) }
             }
         }
-        private val track = SegmentTrack(c, items)
+        private val track = SegmentTrack(c, items) { onPick(it) }
         val view: View = track.apply { items.forEach { addView(it, lp(0, weight = 1f)) } }
 
         fun select(index: Int) = track.select(index)
@@ -261,31 +286,37 @@ object Kit {
 
     /**
      * A set of choices as equal cells: every option the same width and height, edge to edge across the row with equal
-     * gaps (in as many even rows as it takes), the chosen one lit but never bigger or smaller than the rest. Labels
-     * shrink to fit their cell.
+     * gaps (in as many even rows as it takes), square with a 1 px #333 line; the chosen one in the lit frame, its word
+     * in clay, never bigger or smaller than the rest. Labels shrink to fit their cell. A change ticks.
      */
     class Chips(c: Context, private val options: List<String>, heightDp: Int = 38, private val onPick: (Int) -> Unit) {
         private val ctx = c
         private val grid = ChipGrid(c, Nova.dpi(c, CHIP_GAP), Nova.dpi(c, heightDp))
+        private var chosen: Int? = null
         private val chips = options.mapIndexed { i, o ->
             label(c, o, Nova.OFF, 11f).apply {
                 gravity = Gravity.CENTER
                 maxLines = 1
-                letterSpacing = 0.12f
-                Nova.autoSize(this, 7, 11)
+                letterSpacing = 0.1f
+                Nova.autoSize(this, 7, 12)
                 setPadding(Nova.dpi(c, 8), 0, Nova.dpi(c, 8), 0)
                 background = Theme.dark(c, Nova.CONTROL_RADIUS, false)
                 isClickable = true
-                setOnClickListener { onPick(i) }
+                setOnClickListener {
+                    if (i != chosen) Nova.feel(it, Nova.SWITCH)
+                    onPick(i)
+                }
             }.also { grid.addView(it) }
         }
         val view: View = grid
 
         fun select(index: Int?) {
+            chosen = index
             chips.forEachIndexed { i, chip ->
                 val on = i == index
-                chip.setTextColor(if (on) Nova.INK else Nova.TEXT_SOFT)
-                chip.background = if (on) Nova.lit(ctx, Nova.CONTROL_RADIUS) else Theme.dark(ctx, Nova.CONTROL_RADIUS, false)
+                chip.setTextColor(if (on) Nova.CLAY else Nova.TEXT_SOFT)
+                chip.typeface = if (on) Nova.bold(ctx) else Nova.regular(ctx)
+                chip.background = if (on) RaisedDrawable(ctx, 0f) else Theme.dark(ctx, Nova.CONTROL_RADIUS, false)
             }
         }
 
@@ -297,7 +328,7 @@ object Kit {
 
     private const val CHIP_GAP = 8
 
-    /** A setting on a scale: title and value above, a slider in the light below. */
+    /** A setting on a scale: title and value above, a slider below, clay up to its square ink thumb. */
     class SliderRow(
         c: Context,
         title: String,
@@ -316,11 +347,11 @@ object Kit {
             labelBehavior = LabelFormatter.LABEL_GONE
             isTickVisible = false
             trackActiveTintList = ColorStateList.valueOf(Nova.KEY)
-            trackInactiveTintList = ColorStateList.valueOf(Scene.alpha(Nova.ICE, 0.12f))
+            trackInactiveTintList = ColorStateList.valueOf(Nova.BORDER)
             thumbTintList = ColorStateList.valueOf(Nova.ON)
-            haloTintList = ColorStateList.valueOf(Scene.alpha(Nova.KEY, 0.24f))
-            // A round white thumb (if the slider won't take it, its own stays, tinted white).
-            runCatching { setCustomThumbDrawable(RoundedDrawable(Nova.ON, 0, 0f, Nova.dp(c, 100f))) }
+            haloTintList = ColorStateList.valueOf(0x14FFFFFF)
+            // A square ink thumb (if the slider won't take it, its own stays, tinted ink).
+            runCatching { setCustomThumbDrawable(RoundedDrawable(Nova.ON, 0, 0f, 0f)) }
                 .onFailure { com.fujiapp.remote.util.AppLog.add("slider thumb: ${it.message}") }
             addOnChangeListener { _, v, fromUser ->
                 valueText.text = format(v)
@@ -360,7 +391,10 @@ object Kit {
             addView(valueText, lp(Kit.WRAP))
             addView(LineIcon(c, LineIcon.Kind.CHEVRON_RIGHT, Nova.DIM), LinearLayout.LayoutParams(Nova.dpi(c, 18), Nova.dpi(c, 18)).apply { marginStart = Nova.dpi(c, 6) })
             isClickable = true
-            setOnClickListener { onClick() }
+            setOnClickListener {
+                Nova.feel(it)
+                onClick()
+            }
         }
 
         fun set(value: String) {
@@ -381,74 +415,87 @@ object Kit {
         }
     }
 
-    /** A thin progress line in the light. */
+    /** A thin progress line in clay on #262626. */
     fun progress(c: Context) = LinearProgressIndicator(c).apply {
         isIndeterminate = true
         setIndicatorColor(Nova.KEY)
-        trackColor = Nova.BORDER
+        trackColor = Nova.BORDER_SOFT
         trackThickness = Nova.dpi(c, 2)
         visibility = View.GONE
     }
 
-    /**
-     * A scrolling page with Nova's margins; its foot clears the docked tab bar, and its top fades out under the head as
-     * it scrolls.
-     */
+    /** A scrolling page with Nova's margins; its foot clears the docked tab bar. */
     fun page(c: Context, content: LinearLayout): View = android.widget.ScrollView(c).apply {
         isFillViewport = true
         isVerticalScrollBarEnabled = false
-        isVerticalFadingEdgeEnabled = true
-        setFadingEdgeLength(Nova.dpi(c, 20))
         content.setPadding(Nova.dpi(c, PAGE_MARGIN), Nova.dpi(c, 8), Nova.dpi(c, PAGE_MARGIN), Nova.dpi(c, TAB_SPACE + 16))
         addView(content, FrameLayout.LayoutParams(MATCH, WRAP))
     }
 
-    /** A big reading in polished silver ([figure]). */
-    fun big(c: Context, value: String?, sizeSp: Float = 56f) = figure(c, value, sizeSp).apply {
-        typeface = Typeface.create(Nova.regular(c), Typeface.NORMAL)
-        letterSpacing = -0.01f
-    }
+    /** A big reading ([figure]): ink, Bold. */
+    fun big(c: Context, value: String?, sizeSp: Float = 56f) = figure(c, value, sizeSp)
 }
 
 /**
- * The segmented control's track (Worldly's): recessed, a breath lighter than the card, a faint line round it; the
- * raised pill over the chosen option slides to whatever is picked in 240 ms, the words blending from slate to white as
- * it reaches them.
+ * Nova's switch: the options' cells stepping black to grey (#141414 → #1F1F1F; three: #121212, #1A1A1A, #232323) in a
+ * 1 px #333 line; the lit frame (#B2B2B2 over 6% white) slides over the chosen option in 460 ms with a glint running
+ * through it, the words blending from #8F8F8F to clay (Bold) as it reaches them. A change ticks. A swipe across the
+ * switch picks the option under the finger ([onSwipe]).
  */
 @SuppressLint("ViewConstructor") // made in code only
-class SegmentTrack(c: Context, private val labels: List<TextView>) : LinearLayout(c) {
+class SegmentTrack(c: Context, private val labels: List<TextView>, private val onSwipe: ((Int) -> Unit)? = null) : LinearLayout(c) {
     private val px = c.resources.displayMetrics.density
-    private val pad = 4 * px
-    private val radius = 14 * px
-    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.DITHER_FLAG)
-    private val box = android.graphics.RectF()
+    private val line = kotlin.math.max(1f, Math.round(px).toFloat())
+    private val paint = android.graphics.Paint()
     private val pill = android.graphics.RectF()
-    private val raised = RaisedDrawable(c, radius - pad * 0.6f)
+    private val raised = RaisedDrawable(c, 0f)
+    private val slop = android.view.ViewConfiguration.get(c).scaledTouchSlop
     private var at = -1f
     private var target = -1
+    private var glint = -1f
     private var slide: android.animation.ValueAnimator? = null
+    private var shine: android.animation.ValueAnimator? = null
+    private var downX = 0f
+    private var swiping = false
 
     init {
         orientation = HORIZONTAL
         setWillNotDraw(false)
-        val p = pad.toInt()
+        val p = line.toInt()
         setPadding(p, p, p, p)
     }
 
-    /** Picks option [index]: the pill slides over to it when it was over another, and jumps there the first time. */
+    /** Picks option [index]: the frame slides over to it, with a glint and a tick, when it was over another; it jumps there the first time. */
     fun select(index: Int) {
         if (index == target) return
         target = index
         slide?.cancel()
         if (at >= 0f && isAttachedToWindow && isShown) {
+            Nova.feel(this, Nova.SWITCH)
             slide = android.animation.ValueAnimator.ofFloat(at, index.toFloat()).apply {
-                duration = 240
-                interpolator = android.view.animation.DecelerateInterpolator(1.6f)
+                duration = 460
+                interpolator = Theme.ease()
                 addUpdateListener {
                     at = it.animatedValue as Float
                     paintLabels()
                     invalidate()
                 }
+                start()
+            }
+            shine?.cancel()
+            shine = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 760
+                interpolator = android.view.animation.LinearInterpolator()
+                addUpdateListener {
+                    glint = it.animatedValue as Float
+                    invalidate()
+                }
+                addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: android.animation.Animator) {
+                        glint = -1f
+                        invalidate()
+                    }
+                })
                 start()
             }
         } else {
@@ -459,7 +506,38 @@ class SegmentTrack(c: Context, private val labels: List<TextView>) : LinearLayou
     }
 
     private fun paintLabels() {
-        labels.forEachIndexed { i, t -> t.setTextColor(Scene.mix(Nova.OFF, Nova.ON, (1f - kotlin.math.abs(at - i)).coerceAtLeast(0f))) }
+        labels.forEachIndexed { i, t ->
+            val near = (1f - kotlin.math.abs(at - i)).coerceAtLeast(0f)
+            t.setTextColor(Scene.mix(Nova.OFF, Nova.CLAY, near))
+            val tf = if (near > 0.5f) Nova.bold(context) else Nova.regular(context)
+            if (t.typeface != tf) t.typeface = tf
+        }
+    }
+
+    override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean {
+        if (onSwipe == null) return false
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                downX = e.x
+                swiping = false
+            }
+            android.view.MotionEvent.ACTION_MOVE -> if (!swiping && kotlin.math.abs(e.x - downX) > slop) {
+                swiping = true
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
+        }
+        return swiping
+    }
+
+    @SuppressLint("ClickableViewAccessibility") // the options stay clickable; this only follows a swipe across them
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        if (!swiping) return super.onTouchEvent(e)
+        val n = labels.size
+        val cell = (width - paddingLeft - paddingRight) / n.toFloat()
+        val i = ((e.x - paddingLeft) / cell).toInt().coerceIn(0, n - 1)
+        if (i != target) onSwipe?.invoke(i)
+        if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) swiping = false
+        return true
     }
 
     override fun onDraw(canvas: android.graphics.Canvas) {
@@ -467,30 +545,37 @@ class SegmentTrack(c: Context, private val labels: List<TextView>) : LinearLayou
         val h = height.toFloat()
         val n = labels.size
         if (w <= 0f || h <= 0f || n == 0) return
-        box.set(0f, 0f, w, h)
+        val cell = (w - 2 * line) / n
         paint.style = android.graphics.Paint.Style.FILL
-        paint.color = RaisedDrawable.TRACK
-        canvas.drawRoundRect(box, radius, radius, paint)
+        for (i in 0 until n) {
+            paint.color = when (n) {
+                2 -> if (i == 0) 0xFF141414.toInt() else 0xFF1F1F1F.toInt()
+                3 -> intArrayOf(0xFF121212.toInt(), 0xFF1A1A1A.toInt(), 0xFF232323.toInt())[i]
+                else -> Scene.mix(0xFF121212.toInt(), 0xFF232323.toInt(), if (n == 1) 0f else i / (n - 1f))
+            }
+            canvas.drawRect(line + i * cell, line, line + (i + 1) * cell, h - line, paint)
+        }
         paint.style = android.graphics.Paint.Style.STROKE
-        paint.strokeWidth = kotlin.math.max(1f, px * 0.8f)
-        paint.color = Scene.alpha(Nova.ICE, 0.05f)
-        box.inset(px * 0.4f, px * 0.4f)
-        canvas.drawRoundRect(box, radius, radius, paint)
+        paint.strokeWidth = line
+        paint.color = Nova.BORDER
+        canvas.drawRect(line / 2, line / 2, w - line / 2, h - line / 2, paint)
         if (at < 0f) return
-        val cell = (w - 2 * pad) / n
-        pill.set(pad + at * cell, pad, pad + (at + 1) * cell, h - pad)
-        // a soft shadow under the pill, then the pill
-        paint.style = android.graphics.Paint.Style.FILL
-        paint.color = 0x66000000
-        paint.maskFilter = android.graphics.BlurMaskFilter(4 * px, android.graphics.BlurMaskFilter.Blur.NORMAL)
-        val r = radius - pad * 0.6f
-        canvas.save()
-        canvas.translate(0f, 1.5f * px)
-        canvas.drawRoundRect(pill, r, r, paint)
-        canvas.restore()
-        paint.maskFilter = null
-        raised.setBounds(pill.left.toInt(), pill.top.toInt(), pill.right.toInt(), pill.bottom.toInt())
+        pill.set(at * cell, 0f, at * cell + cell + 2 * line, h)
+        raised.setBounds(pill.left.toInt(), 0, pill.right.toInt(), h.toInt())
         raised.draw(canvas)
+        if (glint >= 0f) { // a light running through the frame, left to right, fading
+            val gw = pill.width() * 0.45f
+            val x = pill.left - gw + glint * pill.width() * 1.44f
+            canvas.save()
+            canvas.clipRect(pill)
+            paint.style = android.graphics.Paint.Style.FILL
+            paint.shader = android.graphics.LinearGradient(x, 0f, x + gw, 0f,
+                intArrayOf(0x00FFFFFF, Scene.alpha(0xFFFFFFFF.toInt(), 0.32f * (1 - glint)), 0x00FFFFFF), null,
+                android.graphics.Shader.TileMode.CLAMP)
+            canvas.drawRect(x, pill.top, x + gw, pill.bottom, paint)
+            paint.shader = null
+            canvas.restore()
+        }
     }
 }
 

@@ -169,7 +169,7 @@ object Layouts {
 
 /**
  * The app's icon set, solid: filled shapes with their details cut out (a camera's lens, a film's
- * sprocket holes), and bold round-capped strokes for the few glyphs that are lines by nature
+ * sprocket holes), and square-capped strokes for the few glyphs that are lines by nature
  * (chevrons, close, plus, check). One colour, drawn in code (no artwork), crisp at any size and
  * taking any tint. Used as a view ([LineIcon]) or inside buttons ([IconDrawable]).
  */
@@ -183,8 +183,8 @@ class IconDrawable(private val kind: LineIcon.Kind, color: Int, private val cont
     private val solid = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val bold = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.SQUARE
+        strokeJoin = Paint.Join.MITER
     }
     /** The filled part, holes cut out; and the bold strokes. Built when the size changes. */
     private val shape = Path()

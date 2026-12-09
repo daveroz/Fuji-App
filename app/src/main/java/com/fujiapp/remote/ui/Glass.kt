@@ -2,20 +2,14 @@ package com.fujiapp.remote.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.ColorFilter
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
-import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.view.View
-import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import kotlin.math.cos
 import kotlin.math.max
@@ -24,35 +18,30 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The chosen one of a few, raised: the segmented control's pill (a lighter navy, its top edge catching the light),
- * filling its bounds. Also the chosen tab's ground and an icon's small square.
+ * The lit frame over the chosen one of a few: #B2B2B2, 1 px, over a 6% white fill, filling its bounds, square. Also
+ * the chosen chip's ground. (Until 3.0 a raised navy pill; the name stays.)
  */
-class RaisedDrawable(context: Context, private val radius: Float) : Drawable() {
+class RaisedDrawable(context: Context, @Suppress("unused") private val radius: Float) : Drawable() {
     private val px = context.resources.displayMetrics.density
     private val box = RectF()
     private val edge = RectF()
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val p = Paint().apply { color = LIT }
+    private val line = Paint().apply {
         style = Paint.Style.STROKE
-        strokeWidth = max(1f, px)
+        strokeWidth = max(1f, Math.round(px).toFloat())
+        color = FRAME
     }
 
     override fun onBoundsChange(bounds: Rect) {
         box.set(bounds)
         edge.set(box)
-        edge.inset(px * 0.5f, px * 0.5f)
-        p.shader = LinearGradient(0f, box.top, 0f, box.bottom, PILL_TOP, PILL_BOTTOM, Shader.TileMode.CLAMP)
-        line.shader = LinearGradient(
-            0f, box.top, 0f, box.top + box.height() * 0.5f,
-            intArrayOf(Scene.alpha(Nova.ICE, 0.2f), Scene.alpha(Nova.ICE, 0.05f), 0), floatArrayOf(0f, 0.4f, 1f), Shader.TileMode.CLAMP,
-        )
+        edge.inset(line.strokeWidth / 2, line.strokeWidth / 2)
     }
 
     override fun draw(canvas: Canvas) {
         if (box.isEmpty) return
-        val r = min(radius, box.height() / 2)
-        canvas.drawRoundRect(box, r, r, p)
-        canvas.drawRoundRect(edge, r, r, line)
+        canvas.drawRect(box, p)
+        canvas.drawRect(edge, line)
     }
 
     override fun setAlpha(alpha: Int) = Unit
@@ -61,90 +50,61 @@ class RaisedDrawable(context: Context, private val radius: Float) : Drawable() {
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        /** The track a raised pill sits in, and the pill, top to bottom (Worldly's segmented control). */
-        const val TRACK = 0xFF10131A.toInt()
-        const val PILL_TOP = 0xFF2C313B.toInt()
-        const val PILL_BOTTOM = 0xFF22262E.toInt()
+        /** A switch's cells, black to grey, and the lit frame's line and fill. */
+        const val TRACK = 0xFF141414.toInt()
+        const val PILL_TOP = 0xFF1F1F1F.toInt()
+        const val PILL_BOTTOM = 0xFF1F1F1F.toInt()
+        const val FRAME = 0xFFB2B2B2.toInt()
+        const val LIT = 0x0FFFFFFF
     }
 }
 
 /**
- * Frosted glass that floats over the page (a notice, a "Saving…" tag): a translucent dark grey with a faint sheen
- * along its top, the frost every card has, and a glass rim brightest at the top left ([Theme.glassEdge]), never fading
- * as far as a button's. As [GlassBar] draws itself when it floats, without the blur of what's behind.
+ * A bar that floats over the page (a notice, a "Saving…" tag): #111, square, a 1 px #333 line round it. (Until 3.0
+ * frosted glass.)
  */
-class BarDrawable(context: Context, private val radius: Float) : Drawable() {
+class BarDrawable(context: Context, @Suppress("unused") private val radius: Float) : Drawable() {
     private val px = context.resources.displayMetrics.density
     private val box = RectF()
     private val edge = RectF()
-    private val path = android.graphics.Path()
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-    private val sheen = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val p = Paint().apply { color = Nova.CARD }
+    private val rim = Paint().apply {
         style = Paint.Style.STROKE
-        strokeWidth = max(1f, 1.2f * px)
+        strokeWidth = max(1f, Math.round(px).toFloat())
+        color = Nova.BORDER
     }
 
     override fun onBoundsChange(bounds: Rect) {
         box.set(bounds)
-        val r = min(radius, box.height() / 2)
-        roundedPath(path, box, r)
-        val inset = rim.strokeWidth / 2
         edge.set(box)
-        edge.inset(inset, inset)
-        p.color = Scene.alpha(0xFF14171E.toInt(), 0.94f)
-        sheen.shader = LinearGradient(0f, box.top, 0f, box.top + box.height() * 0.6f, 0x14FFFFFF, 0, Shader.TileMode.CLAMP)
-        rim.shader = Theme.glassEdge(box, Nova.ICE, RIM)
+        edge.inset(rim.strokeWidth / 2, rim.strokeWidth / 2)
     }
 
     override fun draw(canvas: Canvas) {
         if (box.isEmpty) return
-        val r = min(radius, box.height() / 2)
-        canvas.withClip(path) {
-            drawRect(box, p)
-            drawRect(box, sheen)
-            Stage.grain(this, box)
-        }
-        canvas.drawRoundRect(edge, max(0f, r - rim.strokeWidth / 2), max(0f, r - rim.strokeWidth / 2), rim)
+        canvas.drawRect(box, p)
+        canvas.drawRect(edge, rim)
     }
 
     override fun setAlpha(alpha: Int) = Unit
     override fun setColorFilter(colorFilter: ColorFilter?) = Unit
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
-
-    private companion object {
-        /** How strong its rim is along its length, as the floating bar's. */
-        val RIM = floatArrayOf(0.55f, 0.46f, 0.3f, 0.24f, 0.28f, 0.36f, 0.4f)
-    }
 }
 
 /**
- * A status lamp: a small dot of its colour, its middle hotter (as every light in Nova: the colour mixed towards white),
- * and a faint bloom round it. Green when fine, amber when it needs a look, the light while something's live.
+ * A status dot: a small square of its colour, a third of its bounds, centred, no glow. Sage when fine, clay when it
+ * needs a look or while something's live, #737373 when off.
  */
 class LedDrawable(var color: Int) : Drawable() {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var shown = 0
+    private val p = Paint()
 
     override fun draw(canvas: Canvas) {
         val b = bounds
-        val r = min(b.width(), b.height()) / 2f
+        val r = min(b.width(), b.height()) / 6f
         if (r <= 0f) return
-        if (shown != color || p.shader == null) {
-            shown = color
-            val rgb = color and 0x00FFFFFF
-            p.shader = RadialGradient(
-                b.exactCenterX(), b.exactCenterY(), r,
-                intArrayOf(Scene.hotOf(color), color, color, (0x47 shl 24) or rgb, (0x12 shl 24) or rgb, rgb),
-                floatArrayOf(0f, 0.12f, 0.26f, 0.31f, 0.6f, 1f), Shader.TileMode.CLAMP,
-            )
-        }
-        canvas.drawCircle(b.exactCenterX(), b.exactCenterY(), r, p)
-    }
-
-    override fun onBoundsChange(bounds: Rect) {
-        p.shader = null
+        p.color = color
+        canvas.drawRect(b.exactCenterX() - r, b.exactCenterY() - r, b.exactCenterX() + r, b.exactCenterY() + r, p)
     }
 
     override fun setAlpha(alpha: Int) = Unit
@@ -154,53 +114,26 @@ class LedDrawable(var color: Int) : Drawable() {
 }
 
 /**
- * The shutter: the page's main action, so solid in the light. A disc of ice crystal (the light a touch paler towards
- * the top left, deeper at the bottom right) with a glass rim, inside a thin ring of crystal, filling its bounds.
- * Pressed, the disc is 14% darker; busy, the caller fades it.
+ * The shutter: the page's main action, so the lit round button. A disc of ink (#F2F2F2) inside a 1 px #4D4D4D ring at
+ * the view's edge, filling its bounds. Pressed, the disc is soft (#B2B2B2); busy, the caller fades it.
  */
 class ShutterDrawable(context: Context, private val pressed: Boolean = false) : Drawable() {
     private val d = context.resources.displayMetrics.density
-    private var picture: Bitmap? = null
-
-    override fun onBoundsChange(bounds: Rect) {
-        picture = null
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = max(1f, Math.round(d).toFloat())
+        color = Nova.BORDER_STRONG
     }
+    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (pressed) Nova.TEXT_SOFT else Nova.TEXT }
 
     override fun draw(canvas: Canvas) {
         val b = bounds
         if (b.width() <= 0 || b.height() <= 0) return
-        val pic = picture ?: createBitmap(b.width(), b.height()).also { bmp ->
-            val c = Canvas(bmp)
-            val cx = b.width() / 2f
-            val cy = b.height() / 2f
-            // The ring's outer edge is the view's edge, so the shutter lines up with what's beside it.
-            val stroke = 2.2f * d
-            val outer = min(cx, cy) - stroke / 2
-            val ringBox = RectF(cx - outer, cy - outer, cx + outer, cy + outer)
-            c.drawOval(ringBox, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = stroke
-                color = Scene.alpha(Nova.KEY, 0.42f)
-            })
-            c.drawOval(ringBox, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = stroke
-                shader = Theme.glassEdge(ringBox, Nova.ICE, Theme.LIT_RIM)
-            })
-            val disc = outer * 0.8f
-            val discBox = RectF(cx - disc, cy - disc, cx + disc, cy + disc)
-            val fill = if (pressed) Scene.mix(Nova.KEY, 0xFF000000.toInt(), 0.14f) else Nova.KEY
-            c.drawOval(discBox, Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply { shader = Theme.crystal(discBox, fill) })
-            val rimW = max(1f, 1.4f * d)
-            discBox.inset(rimW / 2, rimW / 2)
-            c.drawOval(discBox, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = rimW
-                shader = Theme.glassEdge(discBox, Scene.mix(Nova.KEY, 0xFFFFF8EE.toInt(), 0.6f), Theme.LIT_RIM)
-            })
-            picture = bmp
-        }
-        canvas.drawBitmap(pic, b.left.toFloat(), b.top.toFloat(), null)
+        val cx = b.exactCenterX()
+        val cy = b.exactCenterY()
+        val outer = min(b.width(), b.height()) / 2f
+        canvas.drawCircle(cx, cy, outer - ring.strokeWidth / 2, ring)
+        canvas.drawCircle(cx, cy, outer * 0.8f, disc)
     }
 
     override fun setAlpha(alpha: Int) = Unit
@@ -210,21 +143,39 @@ class ShutterDrawable(context: Context, private val pressed: Boolean = false) : 
 }
 
 /**
- * An on/off switch: a recessed capsule with a raised knob. Off, the knob is the segmented control's pill at the start;
- * on, the track is lit (solid in the light, with its glass rim) and the knob white at the end. It fills its bounds.
+ * An on/off switch, square, after Nova's switch: off, a #141414 cell with a #333 line and a grey square at its start;
+ * on, the lit frame (#B2B2B2 over 6% white) with a clay square at its end. The square slides between them (240 ms).
+ * It fills its bounds.
  */
 @SuppressLint("ViewConstructor") // made in code only
 class GlassSwitch(c: Context) : View(c) {
     private val d = c.resources.displayMetrics.density
     private val track = RectF()
     private val knob = RectF()
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
-    private val lit: Drawable = Theme.lit(c, 100f, false)
+    private val p = Paint()
+    private var at = 0f
+    private var slide: android.animation.ValueAnimator? = null
 
     var checked = false
         set(value) {
+            if (field == value) return
             field = value
-            invalidate()
+            slide?.cancel()
+            val to = if (value) 1f else 0f
+            if (isAttachedToWindow && isShown) {
+                slide = android.animation.ValueAnimator.ofFloat(at, to).apply {
+                    duration = 240
+                    interpolator = Theme.ease()
+                    addUpdateListener {
+                        at = it.animatedValue as Float
+                        invalidate()
+                    }
+                    start()
+                }
+            } else {
+                at = to
+                invalidate()
+            }
         }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -233,57 +184,36 @@ class GlassSwitch(c: Context) : View(c) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         track.set(0f, 0f, w.toFloat(), h.toFloat())
-        lit.setBounds(0, 0, w, h)
     }
 
     override fun onDraw(canvas: Canvas) {
-        val r = track.height() / 2
-        if (checked) {
-            lit.draw(canvas)
-        } else {
-            p.shader = null
-            p.style = Paint.Style.FILL
-            p.color = RaisedDrawable.TRACK
-            canvas.drawRoundRect(track, r, r, p)
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = max(1f, 0.8f * d)
-            p.color = Scene.alpha(Nova.ICE, 0.1f)
-            canvas.drawRoundRect(track, r, r, p)
-        }
-        val kr = r - 3 * d
-        val kx = if (checked) track.right - r else track.left + r
-        knob.set(kx - kr, track.centerY() - kr, kx + kr, track.centerY() + kr)
+        val line = max(1f, Math.round(d).toFloat())
         p.style = Paint.Style.FILL
-        p.shader = if (checked) {
-            LinearGradient(0f, knob.top, 0f, knob.bottom, 0xFFFFFFFF.toInt(), Nova.ON, Shader.TileMode.CLAMP)
-        } else {
-            LinearGradient(0f, knob.top, 0f, knob.bottom, 0xFF3A404C.toInt(), RaisedDrawable.PILL_BOTTOM, Shader.TileMode.CLAMP)
-        }
-        canvas.drawOval(knob, p)
-        if (!checked) {
-            p.shader = Theme.glassEdge(knob, Nova.ICE, Theme.DARK_RIM)
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = max(1f, d)
-            canvas.drawOval(knob, p)
-        }
-        p.shader = null
+        p.color = Scene.mix(RaisedDrawable.TRACK, 0xFF1C1C1C.toInt(), at)
+        canvas.drawRect(track, p)
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = line
+        p.color = Scene.mix(Nova.BORDER, RaisedDrawable.FRAME, at)
+        canvas.drawRect(track.left + line / 2, track.top + line / 2, track.right - line / 2, track.bottom - line / 2, p)
+        val k = track.height() - 10 * d
+        val x = track.left + 5 * d + (track.width() - 10 * d - k) * at
+        knob.set(x, track.centerY() - k / 2, x + k, track.centerY() + k / 2)
+        p.style = Paint.Style.FILL
+        p.color = Scene.mix(Nova.BORDER_STRONG, Nova.KEY, at)
+        canvas.drawRect(knob, p)
     }
 }
 
 /**
- * A ring of lamps, like a lighting rig seen head on: [COUNT] lamps over 270°, lit up to [fraction] in the light
- * (Worldly's ice), hotter towards the end of the run; the rest faint crystal.
+ * A ring of ticks, like a gauge on the driver display: [COUNT] ticks over 270°, lit in ink up to [fraction], the last
+ * lit one in clay; the rest #262626. Square ends, no glow.
  */
 @SuppressLint("ViewConstructor") // made in code only
 class LedRing(c: Context) : View(c) {
     private val d = c.resources.displayMetrics.density
     private val lamp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-    }
-    private val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
+        strokeCap = Paint.Cap.BUTT
     }
 
     var fraction: Float? = null
@@ -293,10 +223,7 @@ class LedRing(c: Context) : View(c) {
         }
 
     init {
-        setLayerType(LAYER_TYPE_SOFTWARE, null) // for the glow
-        lamp.strokeWidth = 3.2f * d
-        halo.strokeWidth = 5f * d
-        halo.maskFilter = BlurMaskFilter(5 * d, BlurMaskFilter.Blur.NORMAL)
+        lamp.strokeWidth = 2.4f * d
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -311,13 +238,10 @@ class LedRing(c: Context) : View(c) {
             val y1 = cy + inner * sin(a).toFloat()
             val x2 = cx + outer * cos(a).toFloat()
             val y2 = cy + outer * sin(a).toFloat()
-            if (k < lit) {
-                val t = k / max(1f, lit - 1f)
-                halo.color = Scene.alpha(Nova.KEY, 0.3f + 0.25f * t)
-                canvas.drawLine(x1, y1, x2, y2, halo)
-                lamp.color = Scene.mix(Scene.mix(Nova.KEY_DEEP, Nova.KEY, 0.7f), Nova.KEY_HOT, t * 0.75f)
-            } else {
-                lamp.color = Scene.alpha(Nova.ICE, 0.09f)
+            lamp.color = when {
+                k == lit - 1 -> Nova.KEY
+                k < lit -> Nova.TEXT
+                else -> Nova.BORDER_SOFT
             }
             canvas.drawLine(x1, y1, x2, y2, lamp)
         }
@@ -325,6 +249,78 @@ class LedRing(c: Context) : View(c) {
 
     private companion object {
         const val COUNT = 60
+    }
+}
+
+/**
+ * A round button's ring (44): 1 px #4D4D4D round a black face, #181818 while pressed; and, when [run], a light that
+ * runs once round the ring (760 ms), white, clay at its head, fading as it goes: Nova's round button.
+ */
+class RingDrawable(context: Context) : Drawable() {
+    private val d = context.resources.displayMetrics.density
+    private val face = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = max(1f, Math.round(d).toFloat())
+        color = Nova.BORDER_STRONG
+    }
+    private val light = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = max(1.5f, 1.5f * d)
+    }
+    private val oval = RectF()
+    private var pressed = false
+    private var started = -1L
+
+    /** Runs the light once round the ring. */
+    fun run() {
+        started = android.os.SystemClock.uptimeMillis()
+        invalidateSelf()
+    }
+
+    override fun isStateful() = true
+
+    override fun onStateChange(state: IntArray): Boolean {
+        val now = state.contains(android.R.attr.state_pressed)
+        if (now == pressed) return false
+        pressed = now
+        invalidateSelf()
+        return true
+    }
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        if (b.width() <= 0 || b.height() <= 0) return
+        val r = min(b.width(), b.height()) / 2f - ring.strokeWidth / 2
+        oval.set(b.exactCenterX() - r, b.exactCenterY() - r, b.exactCenterX() + r, b.exactCenterY() + r)
+        face.color = if (pressed) Nova.PRESS else Nova.BG
+        canvas.drawOval(oval, face)
+        canvas.drawOval(oval, ring)
+        if (started < 0) return
+        val t = (android.os.SystemClock.uptimeMillis() - started) / RUN
+        if (t >= 1f) {
+            started = -1
+            return
+        }
+        val e = 1f - (1f - t) * (1f - t) // ease-out
+        val head = -90f + 360f * e
+        val fade = if (t < 0.75f) 1f else 1f - (t - 0.75f) / 0.25f
+        light.shader = android.graphics.SweepGradient(oval.centerX(), oval.centerY(),
+            intArrayOf(0x00FFFFFF, Scene.alpha(0xFFFFFFFF.toInt(), fade), Scene.alpha(Nova.KEY, fade)), floatArrayOf(0f, 0.2f, 0.25f))
+        canvas.save()
+        canvas.rotate(head - 90f, oval.centerX(), oval.centerY())
+        canvas.drawArc(oval, 0f, 90f, false, light)
+        canvas.restore()
+        invalidateSelf()
+    }
+
+    override fun setAlpha(alpha: Int) = Unit
+    override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+
+    private companion object {
+        const val RUN = 760f
     }
 }
 

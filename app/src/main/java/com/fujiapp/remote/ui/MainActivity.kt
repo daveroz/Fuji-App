@@ -86,10 +86,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statusText: TextView
     private lateinit var content: FrameLayout
     private lateinit var notice: TextView
-    private lateinit var face: Face
     private lateinit var dock: GlassBar
-    /** What the connection was last drawn as, so the face reacts once to a change. */
-    private var lastState: kotlin.reflect.KClass<out ConnState>? = null
     private val tabViews = HashMap<Tab, Pair<View, TextView>>()
     /** The last camera seen over Bluetooth, named in the header while it's on Wi-Fi. */
     private var lastCamera: String? = null
@@ -209,26 +206,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildRoot(): View {
         val c = this
-        // The page's head, as Worldly's: the face in a glass ring that reacts to what's done, the camera's name beside
-        // it in white capitals, how it's reached in a line under it; the log as a round dark button at the end.
+        // The page's head, as Nova's: a kicker (a square status dot and how the camera is reached, in spaced capitals)
+        // over the title, the camera's name in big Bold capitals; the log as a round button at the end.
         val header = Kit.row(c).apply {
-            setPadding(Nova.dpi(c, Kit.PAGE_MARGIN), Nova.dpi(c, HEADER_TOP), Nova.dpi(c, Kit.PAGE_MARGIN), Nova.dpi(c, 14))
-            addView(FrameLayout(c).apply {
-                background = Nova.disc(c)
-                face = Face(c)
-                addView(face, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
-                foreground = Nova.ring(c)
-            }, LinearLayout.LayoutParams(Nova.dpi(c, 50), Nova.dpi(c, 50)))
+            gravity = Gravity.BOTTOM
+            setPadding(Nova.dpi(c, Kit.PAGE_MARGIN), Nova.dpi(c, HEADER_TOP), Nova.dpi(c, Kit.PAGE_MARGIN), Nova.dpi(c, 16))
             addView(Kit.column(c).apply {
-                title = Kit.text(c, "No camera", 24f, Nova.TEXT, bold = true).apply {
-                    isAllCaps = true
-                    letterSpacing = 0.08f
-                    maxLines = 1
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                }
-                addView(title)
                 addView(Kit.row(c).apply {
-                    // A lamp with its glow: its dot lines up with the title's left edge.
+                    // The dot (a third of its 18 dp view) lines up with the title's left edge.
                     statusDot = Kit.led(c, Nova.DIM, 18).apply {
                         (layoutParams as LinearLayout.LayoutParams).apply {
                             marginStart = -Nova.dpi(c, 6)
@@ -236,13 +221,26 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                     addView(statusDot)
-                    statusText = Kit.text(c, "Offline", 13.5f, Nova.MUTED).apply {
+                    statusText = Kit.label(c, "Offline", Nova.MUTED).apply {
                         maxLines = 1
                         ellipsize = android.text.TextUtils.TruncateAt.END
                     }
                     addView(statusText, Kit.lp(0, weight = 1f))
-                }, Kit.lp(top = Nova.dpi(c, 4)))
-            }, Kit.lp(0, weight = 1f).apply { marginStart = Nova.dpi(c, 14) })
+                })
+                title = TextView(c).apply {
+                    text = "No camera"
+                    isAllCaps = true
+                    typeface = Nova.bold(c)
+                    setTextColor(Nova.TEXT)
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 34f)
+                    letterSpacing = 0.02f
+                    includeFontPadding = false
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    Nova.autoSize(this, 24, 44)
+                }
+                addView(title, Kit.lp(top = Nova.dpi(c, 8)))
+            }, Kit.lp(0, weight = 1f))
             addView(Kit.iconButton(c, LineIcon.Kind.LOG, "Save the log to Downloads") { saveLog() }.apply {
                 (layoutParams as LinearLayout.LayoutParams).marginStart = Nova.dpi(c, 12)
             })
@@ -256,15 +254,14 @@ class MainActivity : AppCompatActivity() {
         }
         content.clipToPadding = false
 
-        // What the tab bar floats over: the room and the page, kept in a frame of their own so the bar can show
-        // them blurred without seeing itself.
+        // The page and what's under it (black).
         val behind = BackdropFrame(c).apply {
             addView(StageView(c), FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
             addView(column, FrameLayout.LayoutParams(Kit.MATCH, Kit.MATCH))
         }
 
-        // The tab bar: frosted glass docked at the bottom, a hairline along its top; each tab a 26 icon over its name,
-        // the open one white, the others slate.
+        // The tab bar: black under a #333 line, docked at the bottom; each tab a 22 icon over its name (10, capitals),
+        // the open one ink and Bold, the others #8F8F8F. Changing tab, a light glides along the line.
         val tabBar = GlassBar(c, behind, 0f, true).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP
@@ -273,21 +270,24 @@ class MainActivity : AppCompatActivity() {
         for (t in Tab.entries) {
             val icon = LineIcon(c, t.icon, Nova.OFF)
             tabIcons[t] = icon
-            val label = Kit.label(c, t.title, Nova.OFF, 11f).apply {
+            val label = Kit.label(c, t.title, Nova.OFF, 10f).apply {
                 gravity = Gravity.CENTER
                 maxLines = 1
-                letterSpacing = 0.12f
+                letterSpacing = 0.1f
                 // Five tabs on a narrow phone: let a long label shrink rather than wrap.
-                Nova.autoSize(this, 7, 11)
+                Nova.autoSize(this, 7, 14)
             }
             val cell = Kit.column(c).apply {
                 gravity = Gravity.CENTER
                 setPadding(Nova.dpi(c, 2), 0, Nova.dpi(c, 2), 0)
-                addView(icon, LinearLayout.LayoutParams(Nova.dpi(c, 26), Nova.dpi(c, 26)))
+                addView(icon, LinearLayout.LayoutParams(Nova.dpi(c, 22), Nova.dpi(c, 22)))
                 addView(label, Kit.lp(top = Nova.dpi(c, 6)))
                 isClickable = true
                 contentDescription = t.title
-                setOnClickListener { select(t) }
+                setOnClickListener {
+                    Nova.feel(it)
+                    select(t)
+                }
             }
             tabBar.addView(cell, Kit.lp(0, Nova.dpi(c, TAB_BAR_DP), weight = 1f))
             tabViews[t] = cell to label
@@ -323,36 +323,35 @@ class MainActivity : AppCompatActivity() {
             (notice.layoutParams as FrameLayout.LayoutParams).bottomMargin = bars.bottom + Nova.dpi(c, TAB_BAR_DP + 12)
             insets
         }
-        // The bar shows what's behind it blurred: it takes it in again as the pages scroll under it.
-        root.viewTreeObserver.addOnScrollChangedListener { tabBar.refresh() }
         select(Tab.CAMERA)
         return root
     }
 
-    /** The face in the head: it wakes when the screen is touched. */
+    /** Every touch's time, so a start-up it asks for ends within 1.2 s of it ([Theme.SETTLED]). */
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
-        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && ::face.isInitialized) face.touch()
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) Theme.touchedAt = ev.eventTime
         return super.dispatchTouchEvent(ev)
     }
 
     private fun select(t: Tab) {
         if (t != tab) {
             AppLog.ui("tab: ${t.title}")
-            if (::face.isInitialized) face.flash("wink", 900)
-            // Switching tabs fades the page in and lifts it 6 in 200 ms.
+            // A light glides along the tab bar's line from the old tab to the new one (900 ms) and the page rises 28 dp
+            // into place (520 ms), as Nova's.
+            if (::dock.isInitialized) dock.glide(tab.ordinal, t.ordinal, Tab.entries.size)
             content.alpha = 0f
-            content.translationY = Nova.dp(this, 6f)
-            content.animate().alpha(1f).translationY(0f).setDuration(200).start()
+            content.translationY = Nova.dp(this, 28f)
+            content.animate().alpha(1f).translationY(0f).setDuration(520).setInterpolator(Theme.ease()).start()
         }
         tab = t
         tabViews.forEach { (k, v) ->
             val on = k == t
             v.second.setTextColor(if (on) Nova.ON else Nova.OFF)
+            v.second.typeface = if (on) Nova.bold(this) else Nova.regular(this)
             tabIcons[k]?.tint = if (on) Nova.ON else Nova.OFF
         }
         if (t == Tab.BACKUPS) backupsScreen.refreshList()
         render()
-        if (::dock.isInitialized) dock.refresh()
     }
 
     /** Draw the header and the current tab from the session's state. */
@@ -366,7 +365,7 @@ class MainActivity : AppCompatActivity() {
         val wifiPhase = wifi.phase.value
         val onWifi = connected == null && cameraPage != CameraPage.STATUS && wifiPhase !is WifiPhase.Idle && wifiPhase !is WifiPhase.Failed
         title.text = connected?.info?.displayName ?: if (onWifi) lastCamera ?: "Camera" else "No camera"
-        // The lamp: green when connected, the light while something's live or under way, amber when it needs a look.
+        // The dot: sage when connected, clay while something's live or under way or when it needs a look.
         val (dot, label) = if (onWifi) {
             when (wifiPhase) {
                 WifiPhase.Remote -> Nova.KEY to "Remote · Wi-Fi"
@@ -379,19 +378,6 @@ class MainActivity : AppCompatActivity() {
             is ConnState.Scanning -> if (state.active) Nova.KEY to "Searching" else Nova.DIM to "Offline"
             is ConnState.Error -> Nova.AMBER to "Not connected"
             is ConnState.Idle -> Nova.DIM to "Offline"
-        }
-        // The face: focused while it works, glad when the camera answers, worried when it doesn't.
-        val working = state is ConnState.Connecting || (state is ConnState.Scanning && state.active) ||
-            (onWifi && wifiPhase !is WifiPhase.Remote && wifiPhase !is WifiPhase.Photos)
-        face.rest(if (working) "focused" else "neutral")
-        val kind = state::class
-        if (kind != lastState) {
-            if (lastState != null) when (state) {
-                is ConnState.Connected -> face.flash("happy", 1500)
-                is ConnState.Error -> face.flash("worried", 1600)
-                else -> Unit
-            }
-            lastState = kind
         }
         (statusDot.background as? LedDrawable)?.let {
             if (it.color != dot) {

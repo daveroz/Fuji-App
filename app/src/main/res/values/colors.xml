@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nova, Worldly's visual language (see ui/Nova.kt): a black room, navy glass, one ice light -->
+    <!-- Nova, the driver display (see ui/Nova.kt): a black page, flat greys, one clay accent -->
     <color name="night">#FF000000</color>
-    <color name="surface">#FF0E121B</color>
-    <color name="surface_hi">#FF141823</color>
-    <color name="text">#FFEEF4F8</color>
-    <color name="muted">#FF8FA0B3</color>
-    <color name="ice">#FF8FCBFF</color>
-    <color name="ink">#FF0B0D12</color>
+    <color name="surface">#FF111111</color>
+    <color name="surface_hi">#FF181818</color>
+    <color name="text">#FFF2F2F2</color>
+    <color name="muted">#FF8F8F8F</color>
+    <color name="ice">#FFC18B68</color>
+    <color name="ink">#FF000000</color>
 </resources>

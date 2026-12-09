@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Nova: the black room and its one ice light (see ui/Nova.kt); dialogs follow it -->
+    <!-- Nova: the black page and its one clay accent (see ui/Nova.kt); dialogs follow it -->
     <style name="Theme.FujiRemote" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/ice</item>
         <item name="colorOnPrimary">@color/ink</item>

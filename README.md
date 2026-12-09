@@ -26,7 +26,7 @@ or redistributed.**
 
 | Tab | What's on it |
 |---|---|
-| **Camera** | Before connecting: find and pair a camera, or reconnect to a paired one. Connected, laid out like Hasselblad's app: a glass panel with the camera's name set wide and a row of spec icons (shots, power, Wi-Fi, firmware), then the **Photos** and **Remote** tiles (Wi-Fi, see below), a readout strip (shots, power, Wi-Fi, firmware), the **remote release** (hold to focus, let go to shoot), and every value the camera reports, decoded and kept live. **State:** power switch, Wi-Fi access point, pictures waiting, why it's busy, card, firmware update. **Camera:** model, name, serial, firmware, model code. **Connection:** paired phones, connect while off, location sync and interval, transfer settings, activity log. **Lens**, and **Technical** details. |
+| **Camera** | Before connecting: find and pair a camera, or reconnect to a paired one. Connected, laid out like Hasselblad's app: a card with the camera's name set wide and a row of spec icons (shots, power, Wi-Fi, firmware), then the **Photos** and **Remote** tiles (Wi-Fi, see below), a readout strip (shots, power, Wi-Fi, firmware), the **remote release** (hold to focus, let go to shoot), and every value the camera reports, decoded and kept live. **State:** power switch, Wi-Fi access point, pictures waiting, why it's busy, card, firmware update. **Camera:** model, name, serial, firmware, model code. **Connection:** paired phones, connect while off, location sync and interval, transfer settings, activity log. **Lens**, and **Technical** details. |
 | **Recipes** | Three sections. **Camera**: the C1–C7 names, read over Bluetooth from the camera's settings file when you open it (about 2 seconds; offline, the newest backup stands in), and, over USB, every setting of every slot. **Library**: 30 recipes after popular film stocks (Portra, Ektar, Gold, Kodachrome, Superia, Pro 400H, Velvia, CineStill, Tri-X, HP5…) and films (Blade Runner 2049, Skyfall, The Matrix, Fury Road, Drive, Amélie, In the Mood for Love, Dune…), each with what the look is, how the settings get there, and how to shoot it. **Lab**: the preview stays on screen while the settings, in five tabs (Film, Color, Light, Tone, Detail), change it; film simulations are a scrolling strip of thumbnails of your picture, each in its look (like a phone camera's filter row), and grain and the effects are one-tap chips; **Library** starts from any recipe; the sample is a color chart (the 24 color-checker patches, eight skin tones, a grey ramp) or one of your photos, and a **vectorscope** in the manner of DaVinci Resolve's shows where every color lands, with the **skin-tone line** to check skin against; save the result to My recipes. Any recipe can be loaded into a slot. |
 | **Equipment** | Total shots, shutter actuations against the rated shutter life, and all of the camera's usage counters: power-ons, operating, shooting and viewfinder time, viewfinder switches, flash, half-presses, OK and command-dial use, sensor cleanings, heat warnings and shutdowns, time spent with the sensor hot, battery, USB and lens counts. |
 | **Backups** | Back up the camera's settings file, restore it to the same model, share it, delete it, or **import** a backup file (one shared from this app, or the camera's own file). Each backup is a ticket-style card: camera, firmware and date as labelled fields, the recipes inside below a tear line. |
@@ -159,54 +159,50 @@ says so once and suggests turning Location sync off.
 
 ### Layout
 
-**Nova, Worldly's visual language**, as in LotoLab, SAB Monitor and the Deco launcher. The room
-behind everything is **pure black**. Cards are **deep navy glass that reads by its edges**: a faint
-sheen, a fine frost, and an icy rim brightest at the top left, where a corner catches the light.
-There's **one light**, Worldly's ice (#8FCBFF), for what's on and what's live: the page's main
-action, a chosen chip, the shutter, the switch when it's on, the slider, the shutter-count ring.
-**Green means fine and amber means "needs a look"**, always with words. Nothing else is
-coloured, and there's no red.
+**Nova, the driver display**, as in the trip planner, SAB Monitor, LotoLab, Worldly and the TV launcher (the
+`Nova_Visuals` repository). The page is **black**. Cards are **flat #111**, square, with #262626 hairlines between
+rows; buttons and wells are square with a 1 px #333 line; icon-only actions are round, a 1 px #4D4D4D ring with a
+light that runs once round it when pressed. Text is in greys from ink (#F2F2F2) down to label (#8F8F8F). There's
+**one accent, clay** (#C18B68), for what's chosen and what's live: a switch's word, a chosen chip's word, the
+exposure mark, the focus square, the slider, the last lit tick of the shutter-count ring. **Sage** (#AAA58C) means
+fine and clay "needs a look", always with words. No glass, no glow, no gradients.
 
-**The head** is the face in a glass ring, as in Worldly. It's focused while the app works, glad
-when the camera answers, worried when it doesn't, and it winks when you change tabs. Beside it are
-the camera's name in white capitals, how it's reached on a line underneath, and the log as a
-round dark button. **The tab bar** is frosted glass docked at the bottom, with a hairline along
-its top. The pages scroll under it and show through, blurred. The open tab is white, the others
-slate, and the page fades in as you switch.
+**The head** is a kicker (a square status dot and how the camera is reached, in spaced capitals) over the title, the
+camera's name in big Bold capitals, and the log as a round button. While the camera is on Wi-Fi, the head still names
+it and says how it's reached ("Remote · Wi-Fi"). **The tab bar** is black under a #333 line; the open tab is ink and
+Bold, the others grey. Changing tab, a light glides along the line from the old tab to the new one and the page rises
+into place, all within 1.2 s of the touch.
 
-**Shapes**: cards and tiles 22 dp, controls 12. The page's main action is **lit** (solid in the
-light, with near-black ink). Everything else is **dark** navy glass with an icy rim, and icon-only
-actions are round. A **segmented control** switches sections and filters (Camera / Library /
-Lab, the Lab's five groups, the Library's All / Film stocks / Cinema / My recipes): a recessed
-track whose chosen option is white on a raised pill that slides to it. Inputs are recessed wells
-that take the light while you type. Big readings (the shutter count, the remote's exposure, a
-backup's date) are in **polished silver**. Something that can't be used shows at 40%, never in
-another colour. In the Lab the preview is kept short (150–200 dp) so the settings under it have
-room.
+**Choices.** A **switch** (Camera / Library / Lab, the Lab's five groups, the Library's All / Film stocks / Cinema /
+My recipes) is Nova's car mode selector: cells stepping black to grey, the lit frame (#B2B2B2 over a 6% white fill)
+sliding to the choice with a glint running through it, the chosen word in clay and Bold; tap a word or swipe across.
+A **set of choices** (grain, Color Chrome, dynamic range, the location interval) is a row of equal square cells across
+the full width, in even rows when it needs more than one; the chosen one takes the lit frame and a clay word, never
+resized. The page's main action is filled in ink with black words; the **shutter** is the lit round button, an ink
+disc in a thin ring. Inputs are sunk wells whose line turns clay while you type. Big readings (the shutter count, the
+remote's exposure, a backup's date) are ink figures in Bold. Something that can't be used shows at 40%.
 
-**Everything lines up**: every shape fills its bounds exactly, so edges meet the page margins
-(18 dp) and gaps are even. A set of choices (grain, Color Chrome, dynamic range, the location
-interval) is a row of equal cells across the full width, in even rows when it needs more than
-one; the chosen one is lit, never resized. Status lights are small dots with a soft bloom, the
-remote's exposure scale is a row of thin marks with the value in the light, Equipment shows the
-shutter's actuations as a **ring of 60 lamps** lit to the share of its rated life, and backups
-are dated tickets with their recipes as chips. **Icons are solid**: filled shapes with their
-details cut out, drawn in code. While the camera is on Wi-Fi, the head still names it and says
-how it's reached ("Remote · Wi-Fi").
+**Everything lines up**: every shape fills its bounds exactly, so edges meet the page margins (16 dp) and gaps are
+even. Status lights are small square dots, the remote's exposure scale is a row of ticks with the value in clay,
+Equipment shows the shutter's actuations as a **ring of 60 ticks** lit in ink to the share of its rated life, and
+backups are dated tickets with their recipes as chips. **Icons** are solid shapes with their details cut out, and
+square-capped strokes, drawn in code. **Haptics**: buttons, rows and tabs tick; a switch's choice moving ticks as a
+segment (Android 14 and up), following the phone's own touch-feedback setting.
 
 ### Look
 
-Type is **Futura 100**, as in Worldly: Text Medium for reading and Bold for spaced capital labels
-and titles (`app/src/main/assets/fonts/`). Sizes are drawn at the capital height they had in
-Carbon+, the font before. The drawing is Worldly's own: `Stage`, `Scene`, `Optics`, `Theme`,
-`GlassBar` and `Face` are ported from LotoLab, and `ui/Nova.kt` is the app's way in. The layout
-keeps the restraint of medium-format camera software: generous margins, big figures for the
-readings that matter, small labels and hairline rules.
+Type is **Futura 100**: Text Medium for reading and Bold for titles, figures and what's chosen
+(`app/src/main/assets/fonts/`). The drawing is Nova's Android classes, shared with LotoLab, Worldly and the TV
+launcher: `Theme` (colours, type, haptics, flat cards, buttons), `Stage`, `Scene` (the accent) and `GlassBar` (the tab
+bar and its glide); `Look`, `Optics`, `Lens` and `BackdropFrame` remain from the glass look and draw nothing now.
+`ui/Nova.kt` is the app's way in, and `ui/Glass.kt` holds its own pieces (the lit frame, the shutter, the toggle, the
+tick ring, the round button's ring). The layout keeps the restraint of medium-format camera software: generous
+margins, big figures for the readings that matter, small labels and hairline rules.
 
-The launcher icon is Nova's **crystal ball** with a camera in it, in the same family as Worldly's,
-LotoLab's, SAB Monitor's and the Deco launcher's. The camera's body is cut in clear glass, its
-lens and viewfinder catch the ice light, and the barrel, dial and shutter button are polished
-silver. It's drawn by `assets/make_icon.py`, along with its themed-icon silhouette.
+The launcher icon is from Nova 2's **app icon family**, as the trip planner's, SAB Monitor's, LotoLab's, Worldly's and
+the TV launcher's: on black, a rangefinder camera drawn in one light grey line (3.2 dp, square ends), its viewfinder
+window in clay, and the light's small bright point at its top right. `python3 assets/make_icon.py` draws it (with
+`assets/app_icon.py`, copied from `Nova_Visuals`), along with its themed-icon silhouette.
 
 ---
 

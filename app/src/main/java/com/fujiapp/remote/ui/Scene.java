@@ -3,7 +3,7 @@ package com.fujiapp.remote.ui;
 import android.graphics.Color;
 
 /**
- * Nova, as Worldly draws it (ported unchanged apart from the package; Fuji Remote lights it with Worldly's fixed ice
+ * Nova, as Worldly draws it (ported unchanged apart from the package; LotoLab lights it with Worldly's fixed ice
  * light). In Worldly's words:
  * <p>
  * The light of the Sound widget, as on the Deco launcher's stage: one colour, the primary colour of
@@ -53,13 +53,19 @@ final class Scene {
 
     /** A light whose deep and hot shades are given rather than worked out from its key (Worldly's own, {@link #idle}). */
     private Scene(int key, int deep, int hot) {
+        this(key, deep, hot, readable(mix(key | 0xFF000000, 0xFFF4EFE6, 0.3f), 0.42f),
+                readable(mix(key | 0xFF000000, Theme.TEXT_SOFT, 0.62f), 0.5f));
+    }
+
+    /** A light with its line and quiet colours given too (Nova's own, {@link #idle}: the greys). */
+    private Scene(int key, int deep, int hot, int line, int quiet) {
         this.key = key | 0xFF000000;
         this.led = mix(key, Color.WHITE, 0.88f);
         this.hot = hot | 0xFF000000;
         this.deep = deep | 0xFF000000;
         this.label = this.key;
-        this.line = readable(mix(this.key, 0xFFF4EFE6, 0.3f), 0.42f);
-        this.quiet = readable(mix(this.key, 0xFFC9D4DD, 0.62f), 0.5f); // 0xFFC9D4DD: Nova.TEXT_SOFT
+        this.line = line | 0xFF000000;
+        this.quiet = quiet | 0xFF000000;
     }
 
     /** The deep haze of a light of colour {@code key}: more contrast (each channel to the power 1.25), a little darker. */
@@ -72,15 +78,15 @@ final class Scene {
     }
 
     /**
-     * Worldly's own light, while nothing plays (since 2.21): the frosted ice of the crystal logo and the cards' glass, a
-     * cool, pale blue (#8FCBFF) where it's lit, a deeper cobalt where its glow fades into the dark (its haze), and an
-     * icy white at the hot cores. Until 2.21 it was the reference filaments' glowing orange (#F37613).
+     * Nova's accent, the driver display's one warm colour: clay (#C18B68) where something is chosen or live, a deeper
+     * clay for its shadow, a pale clay at its brightest; structure in the greys (lines #B2B2B2, quiet labels #8F8F8F).
+     * Until 3.0 it was Worldly's ice (#8FCBFF).
      */
-    static final int IDLE = 0xFF8FCBFF, IDLE_DEEP = 0xFF2F7FE8, IDLE_HOT = 0xFFE9F6FF;
+    static final int IDLE = 0xFFC18B68, IDLE_DEEP = 0xFF8E6248, IDLE_HOT = 0xFFE6C7B1;
 
-    /** Worldly's own light: the light while nothing plays ({@link #IDLE}). */
+    /** Nova's own light: clay, on greys ({@link #IDLE}). */
     static Scene idle() {
-        return new Scene(IDLE, IDLE_DEEP, IDLE_HOT);
+        return new Scene(IDLE, IDLE_DEEP, IDLE_HOT, 0xFFB2B2B2, 0xFF8F8F8F);
     }
 
     /** A cool white, for apps and covers with no real colour of their own. */
