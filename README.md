@@ -201,7 +201,7 @@ margins, big figures for the readings that matter, small labels and hairline rul
 
 The launcher icon is from Nova 2's **app icon family**, as the trip planner's, SAB Monitor's, LotoLab's, Worldly's and
 the TV launcher's: on black, a rangefinder camera drawn in one light grey line (3.2 dp, square ends), its viewfinder
-window in clay, and the light's small bright point at its top right. `python3 assets/make_icon.py` draws it (with
+window in clay. `python3 assets/make_icon.py` draws it (with
 `assets/app_icon.py`, copied from `Nova_Visuals`), along with its themed-icon silhouette.
 
 ---

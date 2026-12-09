@@ -1,7 +1,7 @@
 """Nova's app icons: one family, drawn the way the driver display is drawn. On black, each app's one object in a
-single light grey line (#F2F2F2, 3.2 dp, square ends and square corners), one part of it in the clay accent, and the
-light's small bright point where the display's light would sit: on a corner, a rim or a blip. Nothing else: no glass,
-no gradients, no second colour.
+single light grey line (#F2F2F2, 3.2 dp, square ends and square corners) and one part of it in the clay accent.
+Nothing else: no glass, no gradients, no glow, no second colour. (Until December 2026 a small bright point of light
+sat on each mark, on a corner, a rim or a blip; it's gone, so the mark alone carries the icon.)
 
     python3 tools/app_icon.py <app> res <res-dir>             the adaptive icon's layers, the legacy icons and the
                                                               themed icon (drawable/ic_launcher_monochrome.xml)
@@ -22,11 +22,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 LINE = (0xF2, 0xF2, 0xF2)
 CLAY = (0xC1, 0x8B, 0x68)
-POINT = (0xFF, 0xFF, 0xFF)
 BACK = (0x00, 0x00, 0x00)
 W = 3.2                    # the line, dp
 H = W / 2
-POINT_R, GLOW = 2.4, 3.3   # the light's point and its glow's spread, dp
 
 
 # --- shapes, on the 108 grid. A shape is ('rect', l, t, r, b), ('ring', cx, cy, rx, ry) or ('poly', [(x, y), ...]).
@@ -65,45 +63,34 @@ def diamond(cx, cy, d):
     return [('poly', [(cx, cy - d), (cx + d, cy), (cx, cy + d), (cx - d, cy)])]
 
 
-def on_ring(cx, cy, r, deg):
-    a = math.radians(deg)
-    return (cx + r * math.cos(a), cy + r * math.sin(a))
-
-
-# --- the family. Each: the line's shapes, the clay's, and where the light's point is.
+# --- the family. Each: the line's shapes and the clay's.
 MARKS = {
     # an upright travel case, its pull handle up and two square wheels; the clay line of the plan's total across it
     'trip': dict(
         line=frame(40, 42, 68, 74) + line((48, 42), (48, 30), (60, 30), (60, 42))
         + [rect(42, 75.6, 47, 79.6), rect(61, 75.6, 66, 79.6)],
-        clay=[rect(46, 61, 62, 64.2)],
-        light=(60, 30)),
-    # a weather radar: two range rings, the sweep in clay, the point a rain cell it has just found
+        clay=[rect(46, 61, 62, 64.2)]),
+    # a weather radar: two range rings, the sweep in clay
     'sab': dict(
         line=ring(54, 54, 23) + ring(54, 54, 11.5),
-        clay=spoke(54, 54, 23, -35),
-        light=on_ring(54, 54, 17.25, -74)),
+        clay=spoke(54, 54, 23, -35)),
     # a lottery ball with a seven, underlined in clay as balls underline their numbers
     'loto': dict(
         line=ring(54, 54, 23) + [rect(45, 39.9, 63.1, 43.1),
                                  ('poly', [(59.65, 39.9), (63.1, 39.9), (52.7, 66), (49.25, 66)])],
-        clay=[rect(46, 68.4, 62, 71.6)],
-        light=on_ring(54, 54, 23, -45)),
+        clay=[rect(46, 68.4, 62, 71.6)]),
     # a rangefinder camera: body, lens, shutter button; the viewfinder lit in clay
     'fuji': dict(
         line=frame(31, 41, 77, 71) + ring(57, 57, 9.5) + line((63, 41), (63, 36), (71, 36), (71, 41)),
-        clay=[rect(35.5, 45.6, 45, 50.4)],
-        light=(71, 36)),
-    # Worldly's widgets: three tiles, the fourth turned and lit
+        clay=[rect(35.5, 45.6, 45, 50.4)]),
+    # Worldly's widgets: three tiles, the fourth turned and in clay
     'worldly': dict(
         line=frame(35.5, 35.5, 50.5, 50.5) + frame(35.5, 57.5, 50.5, 72.5) + frame(57.5, 57.5, 72.5, 72.5),
-        clay=diamond(65, 43, 9.2),
-        light=(65, 33.8)),
+        clay=diamond(65, 43, 9.2)),
     # a television on its stand, the chosen tile's line lit in clay
     'tv': dict(
         line=frame(32, 35, 76, 65) + line((54, 65), (54, 72)) + line((45, 72), (63, 72)),
-        clay=[rect(38, 56.4, 52, 59.6)],
-        light=(76, 35)),
+        clay=[rect(38, 56.4, 52, 59.6)]),
 }
 
 
@@ -130,9 +117,9 @@ def _mask(shapes, n, view):
     return out
 
 
-def render(app, px, view=(0, 0, 108, 108), background=BACK, shape=None, glow=True, mono=False):
+def render(app, px, view=(0, 0, 108, 108), background=BACK, shape=None, mono=False):
     """The icon at px by px, showing `view` of the grid, on `background` (None: clear), cut to `shape` ('circle', or
-    a corner radius as a fraction of the side). mono: the themed icon's silhouette, white on clear, without the glow."""
+    a corner radius as a fraction of the side). mono: the themed icon's silhouette, white on clear."""
     mark = MARKS[app]
     ss = 4
     n = px * ss
@@ -147,19 +134,6 @@ def render(app, px, view=(0, 0, 108, 108), background=BACK, shape=None, glow=Tru
         col = np.array((255, 255, 255) if mono else colour, np.float32) / 255
         rgb = (col * c[..., None] + rgb * alpha[..., None] * (1 - c[..., None])) / np.maximum((c + alpha * (1 - c))[..., None], 1e-6)
         alpha = c + alpha * (1 - c)
-
-    # the light's point, with its glow
-    yy, xx = np.mgrid[0:px, 0:px].astype(np.float32) + 0.5
-    s = px / (view[2] - view[0])
-    lx, ly = (mark['light'][0] - view[0]) * s, (mark['light'][1] - view[1]) * s
-    d = np.hypot(xx - lx, yy - ly) / s
-    core = np.clip((POINT_R - d) * s + 0.5, 0, 1)
-    halo = 0.85 * np.exp(-(d / GLOW) ** 2) if glow and not mono else np.zeros_like(d)
-    cover = np.clip(core + halo * (1 - core), 0, 1)
-    pt = np.array(POINT, np.float32) / 255
-    out_a = cover + alpha * (1 - cover)
-    rgb = (pt * cover[..., None] + rgb * alpha[..., None] * (1 - cover[..., None])) / np.maximum(out_a[..., None], 1e-6)
-    alpha = out_a
 
     if shape is not None:
         cut = Image.new('L', (n, n), 0)
@@ -194,9 +168,6 @@ def monochrome_xml(app):
             if area < 0:                                  # anticlockwise on screen: turn it round
                 pts = pts[::-1]
             parts.append('M' + 'L'.join(f'{f(x)},{f(y)}' for x, y in pts) + 'Z')
-    x, y = mark['light']
-    r = POINT_R
-    parts.append(f'M{f(x - r)},{f(y)}a{f(r)},{f(r)} 0,1 1,{f(2 * r)},0a{f(r)},{f(r)} 0,1 1,{f(-2 * r)},0Z')
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- The themed icon's silhouette, generated by Nova's tools/app_icon.py ({app}) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
