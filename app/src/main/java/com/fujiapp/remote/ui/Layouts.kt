@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.PathParser
 import androidx.core.graphics.withTranslation
 import com.fujiapp.remote.ui.LineIcon.Kind
 
@@ -529,6 +530,71 @@ class LineIcon(c: Context, kind: Kind, color: Int = Nova.TEXT_SOFT) : View(c) {
     override fun onDraw(canvas: Canvas) {
         icon.setBounds(paddingLeft, paddingTop, width - paddingRight, height - paddingBottom)
         icon.draw(canvas)
+    }
+}
+
+/**
+ * Nova 2's line icons (the Nova_Visuals repository, icons/): drawn on a 24 grid in 1.5 lines, 2 when [chosen], with
+ * square ends and mitre joins, in one colour; a few have dots that are always filled (a film's perforations). The tab
+ * bar draws its tabs with these, as the other apps do.
+ */
+@SuppressLint("ViewConstructor") // made in code only
+class NovaIcon(c: Context, kind: NovaIcon.Kind, color: Int = Nova.TEXT_SOFT) : View(c) {
+    /** Each icon's lines, and its dots, as SVG path data on the 24 grid. */
+    enum class Kind(val lines: String, val dots: String? = null) {
+        /** Nova's camera. */
+        CAMERA("M3 7.5h4l1.5-2.5h7L17 7.5h4v12H3z M8.2 13.5a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0Z"),
+        /** A strip of film: a frame between two rows of perforations (the recipes). */
+        FILM("M3.5 4.5h17v15h-17z M3.5 8.5h17 M3.5 15.5h17",
+            "M6 5.75h1.5v1.5H6z M11.25 5.75h1.5v1.5h-1.5z M16.5 5.75H18v1.5h-1.5z " +
+                "M6 16.75h1.5v1.5H6z M11.25 16.75h1.5v1.5h-1.5z M16.5 16.75H18v1.5h-1.5z"),
+        /** A gauge: three quarters of a dial and its needle (the shutter's wear). */
+        GAUGE("M6.3 18.7A8 8 0 1 1 17.7 18.7 M12 13l3.5-3.5"),
+        /** An archive box: its lid, the box and a handle (the backups). */
+        ARCHIVE("M3.5 4.5h17v4h-17z M5 8.5v11h14v-11 M10 12h4"),
+        /** Nova's settings: two sliders. */
+        SETTINGS("M4 7h10M18 7h2M4 17h2M10 17h10 M14 4.5h4v5h-4zM6 14.5h4v5H6z"),
+    }
+
+    private val lines: Path = PathParser.createPathFromPathData(kind.lines)
+    private val dots: Path? = kind.dots?.let { PathParser.createPathFromPathData(it) }
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.SQUARE
+        strokeJoin = Paint.Join.MITER
+        strokeMiter = 10f
+    }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+
+    /** The colour (the tab bar dims the tabs that aren't open). */
+    var tint: Int = color
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** Chosen: the lines 2 instead of 1.5 (the open tab). */
+    var chosen = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    override fun onDraw(canvas: Canvas) {
+        val w = width - paddingLeft - paddingRight
+        val h = height - paddingTop - paddingBottom
+        if (w <= 0 || h <= 0) return
+        val s = kotlin.math.min(w, h) / 24f
+        canvas.withTranslation(paddingLeft + (w - 24 * s) / 2, paddingTop + (h - 24 * s) / 2) {
+            scale(s, s)
+            stroke.color = tint
+            stroke.strokeWidth = if (chosen) 2f else 1.5f
+            drawPath(lines, stroke)
+            dots?.let {
+                fill.color = tint
+                drawPath(it, fill)
+            }
+        }
     }
 }
 

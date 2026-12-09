@@ -1,7 +1,7 @@
 """Nova's app icons: one family, drawn the way the driver display is drawn. On black, each app's one object in a
-single light grey line (#F2F2F2, 3.2 dp, square ends and square corners), one part of it in the clay accent, and the
-light's small bright point where the display's light would sit: on a corner, a rim or a blip. Nothing else: no glass,
-no gradients, no second colour.
+single light grey line (#F2F2F2, 3.2 dp, square ends and square corners) and one part of it in the clay accent.
+Nothing else: no glass, no gradients, no glow, no second colour. (Until December 2026 a small bright point of light
+sat on each mark, on a corner, a rim or a blip; it's gone, so the mark alone carries the icon.)
 
     python3 tools/app_icon.py <app> res <res-dir>             the adaptive icon's layers, the legacy icons and the
                                                               themed icon (drawable/ic_launcher_monochrome.xml)
@@ -22,14 +22,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 LINE = (0xF2, 0xF2, 0xF2)
 CLAY = (0xC1, 0x8B, 0x68)
-POINT = (0xFF, 0xFF, 0xFF)
 BACK = (0x00, 0x00, 0x00)
 W = 3.2                    # the line, dp
 H = W / 2
-POINT_R, GLOW = 2.4, 3.3   # the light's point and its glow's spread, dp
 
 
-# --- shapes, on the 108 grid. A shape is ('rect', l, t, r, b), ('ring', cx, cy, rx, ry) or ('poly', [(x, y), ...]).
+# --- shapes, on the 108 grid. A shape is ('rect', l, t, r, b), ('ring', cx, cy, rx, ry), ('poly', [(x, y), ...]) (filled)
+# or ('outline', [(x, y), ...]) (a closed line).
 def rect(l, t, r, b):
     return ('rect', l, t, r, b)
 
@@ -52,6 +51,31 @@ def ring(cx, cy, r, ry=None):
     return [('ring', cx, cy, r, ry if ry is not None else r)]
 
 
+def outline(pts):
+    """A closed polygon's line, centred on its edges, with sharp (mitre) corners: for shapes with slanted sides."""
+    return [('outline', list(pts))]
+
+
+def _clockwise(pts):
+    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+    return pts if area > 0 else pts[::-1]          # positive: clockwise on screen, y down
+
+
+def _offset(pts, d):
+    """A clockwise polygon moved out by d (in by -d), each corner mitred."""
+    out = []
+    for i, p1 in enumerate(pts):
+        p0, p2 = pts[i - 1], pts[(i + 1) % len(pts)]
+        normal = lambda a, b: ((b[1] - a[1]) / math.dist(a, b), -(b[0] - a[0]) / math.dist(a, b))
+        n1, n2 = normal(p0, p1), normal(p1, p2)
+        bx, by = n1[0] + n2[0], n1[1] + n2[1]
+        size = math.hypot(bx, by)
+        bx, by = bx / size, by / size
+        k = d / (bx * n1[0] + by * n1[1])
+        out.append((p1[0] + bx * k, p1[1] + by * k))
+    return out
+
+
 def spoke(cx, cy, r, deg):
     """A line from a centre out to radius r at deg (screen angle: 0 is right, -90 up), its ends cut square."""
     a = math.radians(deg)
@@ -61,49 +85,43 @@ def spoke(cx, cy, r, deg):
     return [('poly', [(cx + nx, cy + ny), (ex + nx, ey + ny), (ex - nx, ey - ny), (cx - nx, cy - ny)])]
 
 
+def disc(cx, cy, r, n=96):
+    """A filled circle."""
+    return [('poly', [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)])]
+
+
 def diamond(cx, cy, d):
     return [('poly', [(cx, cy - d), (cx + d, cy), (cx, cy + d), (cx - d, cy)])]
 
 
-def on_ring(cx, cy, r, deg):
-    a = math.radians(deg)
-    return (cx + r * math.cos(a), cy + r * math.sin(a))
-
-
-# --- the family. Each: the line's shapes, the clay's, and where the light's point is.
+# --- the family. Each: the line's shapes and the clay's.
 MARKS = {
     # an upright travel case, its pull handle up and two square wheels; the clay line of the plan's total across it
     'trip': dict(
         line=frame(40, 42, 68, 74) + line((48, 42), (48, 30), (60, 30), (60, 42))
         + [rect(42, 75.6, 47, 79.6), rect(61, 75.6, 66, 79.6)],
-        clay=[rect(46, 61, 62, 64.2)],
-        light=(60, 30)),
-    # a weather radar: two range rings, the sweep in clay, the point a rain cell it has just found
+        clay=[rect(46, 61, 62, 64.2)]),
+    # a weather radar: two range rings, the sweep in clay
     'sab': dict(
         line=ring(54, 54, 23) + ring(54, 54, 11.5),
-        clay=spoke(54, 54, 23, -35),
-        light=on_ring(54, 54, 17.25, -74)),
-    # a lottery ball with a seven, underlined in clay as balls underline their numbers
+        clay=spoke(54, 54, 23, -35)),
+    # a lab's flask, its lip at the mouth, with a lottery ball in clay inside: the draws, studied
+    # (until December 2026 a ball with a seven on it)
     'loto': dict(
-        line=ring(54, 54, 23) + [rect(45, 39.9, 63.1, 43.1),
-                                 ('poly', [(59.65, 39.9), (63.1, 39.9), (52.7, 66), (49.25, 66)])],
-        clay=[rect(46, 68.4, 62, 71.6)],
-        light=on_ring(54, 54, 23, -45)),
+        line=outline([(48, 30), (60, 30), (60, 46), (73.5, 75.5), (34.5, 75.5), (48, 46)]) + [rect(44, 28.4, 64, 31.6)],
+        clay=disc(54, 65, 7.5)),
     # a rangefinder camera: body, lens, shutter button; the viewfinder lit in clay
     'fuji': dict(
         line=frame(31, 41, 77, 71) + ring(57, 57, 9.5) + line((63, 41), (63, 36), (71, 36), (71, 41)),
-        clay=[rect(35.5, 45.6, 45, 50.4)],
-        light=(71, 36)),
-    # Worldly's widgets: three tiles, the fourth turned and lit
+        clay=[rect(35.5, 45.6, 45, 50.4)]),
+    # Worldly's widgets: three tiles, the fourth turned and in clay
     'worldly': dict(
         line=frame(35.5, 35.5, 50.5, 50.5) + frame(35.5, 57.5, 50.5, 72.5) + frame(57.5, 57.5, 72.5, 72.5),
-        clay=diamond(65, 43, 9.2),
-        light=(65, 33.8)),
+        clay=diamond(65, 43, 9.2)),
     # a television on its stand, the chosen tile's line lit in clay
     'tv': dict(
         line=frame(32, 35, 76, 65) + line((54, 65), (54, 72)) + line((45, 72), (63, 72)),
-        clay=[rect(38, 56.4, 52, 59.6)],
-        light=(76, 35)),
+        clay=[rect(38, 56.4, 52, 59.6)]),
 }
 
 
@@ -124,15 +142,19 @@ def _mask(shapes, n, view):
             box = lambda ex, ey: [(cx - ex - vx) * k, (cy - ey - vy) * k, (cx + ex - vx) * k - 1, (cy + ey - vy) * k - 1]
             d.ellipse(box(rx + H, ry + H), fill=255)
             d.ellipse(box(rx - H, ry - H), fill=0)
+        elif s[0] == 'outline':
+            pts = _clockwise(s[1])
+            d.polygon([((x - vx) * k, (y - vy) * k) for x, y in _offset(pts, H)], fill=255)
+            d.polygon([((x - vx) * k, (y - vy) * k) for x, y in _offset(pts, -H)], fill=0)
         else:
             d.polygon([((x - vx) * k, (y - vy) * k) for x, y in s[1]], fill=255)
         out = np.maximum(out, np.asarray(m, np.float32) / 255)
     return out
 
 
-def render(app, px, view=(0, 0, 108, 108), background=BACK, shape=None, glow=True, mono=False):
+def render(app, px, view=(0, 0, 108, 108), background=BACK, shape=None, mono=False):
     """The icon at px by px, showing `view` of the grid, on `background` (None: clear), cut to `shape` ('circle', or
-    a corner radius as a fraction of the side). mono: the themed icon's silhouette, white on clear, without the glow."""
+    a corner radius as a fraction of the side). mono: the themed icon's silhouette, white on clear."""
     mark = MARKS[app]
     ss = 4
     n = px * ss
@@ -147,19 +169,6 @@ def render(app, px, view=(0, 0, 108, 108), background=BACK, shape=None, glow=Tru
         col = np.array((255, 255, 255) if mono else colour, np.float32) / 255
         rgb = (col * c[..., None] + rgb * alpha[..., None] * (1 - c[..., None])) / np.maximum((c + alpha * (1 - c))[..., None], 1e-6)
         alpha = c + alpha * (1 - c)
-
-    # the light's point, with its glow
-    yy, xx = np.mgrid[0:px, 0:px].astype(np.float32) + 0.5
-    s = px / (view[2] - view[0])
-    lx, ly = (mark['light'][0] - view[0]) * s, (mark['light'][1] - view[1]) * s
-    d = np.hypot(xx - lx, yy - ly) / s
-    core = np.clip((POINT_R - d) * s + 0.5, 0, 1)
-    halo = 0.85 * np.exp(-(d / GLOW) ** 2) if glow and not mono else np.zeros_like(d)
-    cover = np.clip(core + halo * (1 - core), 0, 1)
-    pt = np.array(POINT, np.float32) / 255
-    out_a = cover + alpha * (1 - cover)
-    rgb = (pt * cover[..., None] + rgb * alpha[..., None] * (1 - cover[..., None])) / np.maximum(out_a[..., None], 1e-6)
-    alpha = out_a
 
     if shape is not None:
         cut = Image.new('L', (n, n), 0)
@@ -188,15 +197,16 @@ def monochrome_xml(app):
             for ex, ey, sweep in ((rx + H, ry + H, 1), (rx - H, ry - H, 0)):
                 parts.append(f'M{f(cx - ex)},{f(cy)}a{f(ex)},{f(ey)} 0,1 {sweep},{f(2 * ex)},0'
                              f'a{f(ex)},{f(ey)} 0,1 {sweep},{f(-2 * ex)},0Z')
+        elif s[0] == 'outline':
+            pts = _clockwise(s[1])
+            parts.append('M' + 'L'.join(f'{f(x)},{f(y)}' for x, y in _offset(pts, H)) + 'Z')
+            parts.append('M' + 'L'.join(f'{f(x)},{f(y)}' for x, y in _offset(pts, -H)[::-1]) + 'Z')
         else:
             pts = s[1]
             area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
             if area < 0:                                  # anticlockwise on screen: turn it round
                 pts = pts[::-1]
             parts.append('M' + 'L'.join(f'{f(x)},{f(y)}' for x, y in pts) + 'Z')
-    x, y = mark['light']
-    r = POINT_R
-    parts.append(f'M{f(x - r)},{f(y)}a{f(r)},{f(r)} 0,1 1,{f(2 * r)},0a{f(r)},{f(r)} 0,1 1,{f(-2 * r)},0Z')
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <!-- The themed icon's silhouette, generated by Nova's tools/app_icon.py ({app}) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

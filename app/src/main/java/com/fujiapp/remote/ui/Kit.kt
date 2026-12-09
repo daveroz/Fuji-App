@@ -261,7 +261,8 @@ object Kit {
      * across; a change ticks.
      */
     class Segmented(c: Context, options: List<String>, private val onPick: (Int) -> Unit) {
-        private val items = options.mapIndexed { i, o ->
+        // typed, as each refers to the other
+        private val items: List<TextView> = options.mapIndexed { i, o ->
             TextView(c).apply {
                 text = o
                 isAllCaps = true
@@ -275,10 +276,13 @@ object Kit {
                 minHeight = Nova.dpi(c, 42)
                 setPadding(Nova.dpi(c, 6), 0, Nova.dpi(c, 6), 0)
                 isClickable = true
-                setOnClickListener { onPick(i) }
+                setOnClickListener {
+                    if (i == track.chosen) track.shine() // the chosen one again: the glint alone, as on the web
+                    onPick(i)
+                }
             }
         }
-        private val track = SegmentTrack(c, items) { onPick(it) }
+        private val track: SegmentTrack = SegmentTrack(c, items) { onPick(it) }
         val view: View = track.apply { items.forEach { addView(it, lp(0, weight = 1f)) } }
 
         fun select(index: Int) = track.select(index)
@@ -482,26 +486,38 @@ class SegmentTrack(c: Context, private val labels: List<TextView>, private val o
                 }
                 start()
             }
-            shine?.cancel()
-            shine = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 760
-                interpolator = android.view.animation.LinearInterpolator()
-                addUpdateListener {
-                    glint = it.animatedValue as Float
-                    invalidate()
-                }
-                addListener(object : android.animation.AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: android.animation.Animator) {
-                        glint = -1f
-                        invalidate()
-                    }
-                })
-                start()
-            }
+            shine()
         } else {
             at = index.toFloat()
             paintLabels()
             invalidate()
+        }
+    }
+
+    /** The option the frame is over, or -1 before the first [select]. */
+    val chosen: Int get() = target
+
+    /**
+     * The glint: a band of light running left to right through the lit frame as it fades, over the words, on Nova's
+     * ease, so it crosses quickly and bright and fades as the frame lands (the trip planner's, to the frame).
+     */
+    fun shine() {
+        if (at < 0f || !isAttachedToWindow) return
+        shine?.cancel()
+        shine = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 760
+            interpolator = Theme.ease()
+            addUpdateListener {
+                glint = it.animatedValue as Float
+                invalidate()
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    glint = -1f
+                    invalidate()
+                }
+            })
+            start()
         }
     }
 
@@ -563,19 +579,25 @@ class SegmentTrack(c: Context, private val labels: List<TextView>, private val o
         pill.set(at * cell, 0f, at * cell + cell + 2 * line, h)
         raised.setBounds(pill.left.toInt(), 0, pill.right.toInt(), h.toInt())
         raised.draw(canvas)
-        if (glint >= 0f) { // a light running through the frame, left to right, fading
-            val gw = pill.width() * 0.45f
-            val x = pill.left - gw + glint * pill.width() * 1.44f
-            canvas.save()
-            canvas.clipRect(pill)
-            paint.style = android.graphics.Paint.Style.FILL
-            paint.shader = android.graphics.LinearGradient(x, 0f, x + gw, 0f,
-                intArrayOf(0x00FFFFFF, Scene.alpha(0xFFFFFFFF.toInt(), 0.32f * (1 - glint)), 0x00FFFFFF), null,
-                android.graphics.Shader.TileMode.CLAMP)
-            canvas.drawRect(x, pill.top, x + gw, pill.bottom, paint)
-            paint.shader = null
-            canvas.restore()
-        }
+    }
+
+    /** The glint goes over the words, as on the web, inside the frame's line. */
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        super.dispatchDraw(canvas)
+        if (glint < 0f || at < 0f || pill.isEmpty) return
+        // a band 45% of the frame wide, from just left of it to just past its right side, white at 32% fading to 0
+        val inner = pill.width() - 2 * line
+        val gw = inner * 0.45f
+        val x = pill.left + line - gw + glint * inner * 1.44f
+        canvas.save()
+        canvas.clipRect(pill.left + line, pill.top + line, pill.right - line, pill.bottom - line)
+        paint.style = android.graphics.Paint.Style.FILL
+        paint.shader = android.graphics.LinearGradient(x, 0f, x + gw, 0f,
+            intArrayOf(0x00FFFFFF, Scene.alpha(0xFFFFFFFF.toInt(), 0.32f * (1 - glint)), 0x00FFFFFF), null,
+            android.graphics.Shader.TileMode.CLAMP)
+        canvas.drawRect(x, pill.top, x + gw, pill.bottom, paint)
+        paint.shader = null
+        canvas.restore()
     }
 }
 
