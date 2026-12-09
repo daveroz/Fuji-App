@@ -261,7 +261,8 @@ object Kit {
      * across; a change ticks.
      */
     class Segmented(c: Context, options: List<String>, private val onPick: (Int) -> Unit) {
-        private val items = options.mapIndexed { i, o ->
+        // typed, as each refers to the other
+        private val items: List<TextView> = options.mapIndexed { i, o ->
             TextView(c).apply {
                 text = o
                 isAllCaps = true
@@ -281,7 +282,7 @@ object Kit {
                 }
             }
         }
-        private val track = SegmentTrack(c, items) { onPick(it) }
+        private val track: SegmentTrack = SegmentTrack(c, items) { onPick(it) }
         val view: View = track.apply { items.forEach { addView(it, lp(0, weight = 1f)) } }
 
         fun select(index: Int) = track.select(index)
