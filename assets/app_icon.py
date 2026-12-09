@@ -27,7 +27,8 @@ W = 3.2                    # the line, dp
 H = W / 2
 
 
-# --- shapes, on the 108 grid. A shape is ('rect', l, t, r, b), ('ring', cx, cy, rx, ry) or ('poly', [(x, y), ...]).
+# --- shapes, on the 108 grid. A shape is ('rect', l, t, r, b), ('ring', cx, cy, rx, ry), ('poly', [(x, y), ...]) (filled)
+# or ('outline', [(x, y), ...]) (a closed line).
 def rect(l, t, r, b):
     return ('rect', l, t, r, b)
 
@@ -50,6 +51,31 @@ def ring(cx, cy, r, ry=None):
     return [('ring', cx, cy, r, ry if ry is not None else r)]
 
 
+def outline(pts):
+    """A closed polygon's line, centred on its edges, with sharp (mitre) corners: for shapes with slanted sides."""
+    return [('outline', list(pts))]
+
+
+def _clockwise(pts):
+    area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+    return pts if area > 0 else pts[::-1]          # positive: clockwise on screen, y down
+
+
+def _offset(pts, d):
+    """A clockwise polygon moved out by d (in by -d), each corner mitred."""
+    out = []
+    for i, p1 in enumerate(pts):
+        p0, p2 = pts[i - 1], pts[(i + 1) % len(pts)]
+        normal = lambda a, b: ((b[1] - a[1]) / math.dist(a, b), -(b[0] - a[0]) / math.dist(a, b))
+        n1, n2 = normal(p0, p1), normal(p1, p2)
+        bx, by = n1[0] + n2[0], n1[1] + n2[1]
+        size = math.hypot(bx, by)
+        bx, by = bx / size, by / size
+        k = d / (bx * n1[0] + by * n1[1])
+        out.append((p1[0] + bx * k, p1[1] + by * k))
+    return out
+
+
 def spoke(cx, cy, r, deg):
     """A line from a centre out to radius r at deg (screen angle: 0 is right, -90 up), its ends cut square."""
     a = math.radians(deg)
@@ -57,6 +83,11 @@ def spoke(cx, cy, r, deg):
     nx, ny = -uy * H, ux * H
     ex, ey = cx + ux * r, cy + uy * r
     return [('poly', [(cx + nx, cy + ny), (ex + nx, ey + ny), (ex - nx, ey - ny), (cx - nx, cy - ny)])]
+
+
+def disc(cx, cy, r, n=96):
+    """A filled circle."""
+    return [('poly', [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n)])]
 
 
 def diamond(cx, cy, d):
@@ -74,11 +105,11 @@ MARKS = {
     'sab': dict(
         line=ring(54, 54, 23) + ring(54, 54, 11.5),
         clay=spoke(54, 54, 23, -35)),
-    # a lottery ball with a seven, underlined in clay as balls underline their numbers
+    # a lab's flask, its lip at the mouth, with a lottery ball in clay inside: the draws, studied
+    # (until December 2026 a ball with a seven on it)
     'loto': dict(
-        line=ring(54, 54, 23) + [rect(45, 39.9, 63.1, 43.1),
-                                 ('poly', [(59.65, 39.9), (63.1, 39.9), (52.7, 66), (49.25, 66)])],
-        clay=[rect(46, 68.4, 62, 71.6)]),
+        line=outline([(48, 30), (60, 30), (60, 46), (73.5, 75.5), (34.5, 75.5), (48, 46)]) + [rect(44, 28.4, 64, 31.6)],
+        clay=disc(54, 65, 7.5)),
     # a rangefinder camera: body, lens, shutter button; the viewfinder lit in clay
     'fuji': dict(
         line=frame(31, 41, 77, 71) + ring(57, 57, 9.5) + line((63, 41), (63, 36), (71, 36), (71, 41)),
@@ -111,6 +142,10 @@ def _mask(shapes, n, view):
             box = lambda ex, ey: [(cx - ex - vx) * k, (cy - ey - vy) * k, (cx + ex - vx) * k - 1, (cy + ey - vy) * k - 1]
             d.ellipse(box(rx + H, ry + H), fill=255)
             d.ellipse(box(rx - H, ry - H), fill=0)
+        elif s[0] == 'outline':
+            pts = _clockwise(s[1])
+            d.polygon([((x - vx) * k, (y - vy) * k) for x, y in _offset(pts, H)], fill=255)
+            d.polygon([((x - vx) * k, (y - vy) * k) for x, y in _offset(pts, -H)], fill=0)
         else:
             d.polygon([((x - vx) * k, (y - vy) * k) for x, y in s[1]], fill=255)
         out = np.maximum(out, np.asarray(m, np.float32) / 255)
@@ -162,6 +197,10 @@ def monochrome_xml(app):
             for ex, ey, sweep in ((rx + H, ry + H, 1), (rx - H, ry - H, 0)):
                 parts.append(f'M{f(cx - ex)},{f(cy)}a{f(ex)},{f(ey)} 0,1 {sweep},{f(2 * ex)},0'
                              f'a{f(ex)},{f(ey)} 0,1 {sweep},{f(-2 * ex)},0Z')
+        elif s[0] == 'outline':
+            pts = _clockwise(s[1])
+            parts.append('M' + 'L'.join(f'{f(x)},{f(y)}' for x, y in _offset(pts, H)) + 'Z')
+            parts.append('M' + 'L'.join(f'{f(x)},{f(y)}' for x, y in _offset(pts, -H)[::-1]) + 'Z')
         else:
             pts = s[1]
             area = sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
