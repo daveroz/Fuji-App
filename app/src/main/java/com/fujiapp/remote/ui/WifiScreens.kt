@@ -99,7 +99,7 @@ class PhotosScreen(private val a: MainActivity) {
 
     private fun tile(cp: CardPhoto): View = Kit.column(c).apply {
         val on = cp.photo.handle in selected
-        background = if (on) Nova.lit(c, 10f) else Nova.glass(c, 10f)
+        background = if (on) RaisedDrawable(c, 0f) else Nova.glass(c, 0f)
         val inset = Nova.dpi(c, 6)
         setPadding(inset, inset, inset, inset)
         addView(ImageView(c).apply {
@@ -133,7 +133,7 @@ class RemoteScreen(private val a: MainActivity) {
         contentDescription = "Live view. Tap to focus there."
     }
     private val marker = View(c).apply {
-        background = RoundedDrawable(Scene.alpha(Nova.KEY, 0.12f), Nova.KEY, Nova.dp(c, 2f), Nova.dp(c, 9f))
+        background = RoundedDrawable(0, Nova.KEY, Nova.dp(c, 1.5f), 0f) // where it focuses: a clay square
         visibility = View.GONE
     }
     /** The picture just taken, shown for a moment over the live view. */
@@ -459,7 +459,7 @@ class RemoteScreen(private val a: MainActivity) {
     }
 }
 
-/** The exposure scale of a camera's rear screen: −3 … +3 in thirds, a mark at the value. */
+/** The exposure scale of a camera's rear screen: −3 … +3 in thirds as ticks (whole stops taller), a clay mark at the value. */
 @android.annotation.SuppressLint("ViewConstructor") // made in code only
 private class EvScale(c: android.content.Context) : View(c) {
     private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
@@ -479,23 +479,18 @@ private class EvScale(c: android.content.Context) : View(c) {
         val pad = 4 * d
         val span = w - 2 * pad
         val at = ((ev.coerceIn(-3.0, 3.0) + 3) / 6.0 * 18).toFloat() // in thirds from −3
-        p.strokeCap = android.graphics.Paint.Cap.ROUND
-        // A row of lamps: the third the exposure sits at lit and glowing, its neighbours warm.
+        p.strokeCap = android.graphics.Paint.Cap.BUTT
+        // A row of ticks, as the display's: whole stops taller and lighter (#737373), thirds #4D4D4D.
         for (k in 0..18) {
             val x = pad + span * k / 18f
             val whole = (k - 9) % 3 == 0
-            val near = kotlin.math.abs(k - at)
             val top = h - (if (whole) 16 else 10) * d
-            p.strokeWidth = 2 * d
-            p.color = if (near < 1.5f) ((0x66 + (0x40 * (1 - near / 1.5f)).toInt()) shl 24) or (Nova.KEY and 0xFFFFFF)
-            else if (whole) 0x73D2D4D8 else 0x47D2D4D8
+            p.strokeWidth = kotlin.math.max(1f, Math.round(d).toFloat())
+            p.color = if (whole) Nova.DIM else Nova.BORDER_STRONG
             canvas.drawLine(x, top, x, h - d, p)
         }
         val x = pad + span * at / 18f
-        p.strokeWidth = 8 * d
-        p.color = 0x24EB9438
-        canvas.drawLine(x, d * 2, x, h - d, p)
-        p.strokeWidth = 3 * d
+        p.strokeWidth = 2 * d
         p.color = Nova.KEY
         canvas.drawLine(x, d * 2, x, h - d, p)
     }

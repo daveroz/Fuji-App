@@ -12,3 +12,4 @@ app/build/
 *.keystore
 !gradle/wrapper/gradle-wrapper.jar
 .kotlin/
+__pycache__/

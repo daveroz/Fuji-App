@@ -71,7 +71,7 @@ class LabScreen(private val a: MainActivity) {
     /** An automatic development failed: wait for the Camera button before trying again. */
     private var autoFailed = false
 
-    private val image = RoundedImageView(c, Nova.dp(c, 12f)).apply {
+    private val image = RoundedImageView(c, 0f).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
         contentDescription = "Preview. Touch and hold to see the original."
     }
@@ -596,7 +596,7 @@ private class RoundedImageView(c: android.content.Context, private val radius: F
 
 /**
  * A scrolling row of film simulations, each a small picture in its look with the name under it;
- * the chosen one is lit and scrolled into view.
+ * the chosen one in the lit frame, its name in clay, scrolled into view. A change ticks.
  */
 @SuppressLint("ViewConstructor") // made in code only
 private class FilmStrip(c: android.content.Context, names: List<String>, private val onPick: (Int) -> Unit) : android.widget.HorizontalScrollView(c) {
@@ -614,7 +614,7 @@ private class FilmStrip(c: android.content.Context, names: List<String>, private
                 setBackgroundColor(Nova.SURFACE)
                 outlineProvider = object : android.view.ViewOutlineProvider() {
                     override fun getOutline(view: View, outline: android.graphics.Outline) {
-                        outline.setRoundRect(0, 0, view.width, view.height, Nova.dp(c, 6f))
+                        outline.setRect(0, 0, view.width, view.height)
                     }
                 }
                 clipToOutline = true
@@ -628,7 +628,10 @@ private class FilmStrip(c: android.content.Context, names: List<String>, private
                 addView(label, LinearLayout.LayoutParams(Nova.dpi(c, 76), Kit.WRAP).apply { topMargin = Nova.dpi(c, 5) })
                 isClickable = true
                 contentDescription = name
-                setOnClickListener { onPick(i) }
+                setOnClickListener {
+                    if (i != selected) Nova.feel(it, Nova.SWITCH)
+                    onPick(i)
+                }
             }
             images += image
             labels += label
@@ -649,8 +652,8 @@ private class FilmStrip(c: android.content.Context, names: List<String>, private
         selected = index
         cells.forEachIndexed { i, cell ->
             val on = i == index
-            cell.background = if (on) Nova.lit(context, 10f) else null
-            labels[i].setTextColor(if (on) Nova.INK else Nova.DIM)
+            cell.background = if (on) RaisedDrawable(context, 0f) else null
+            labels[i].setTextColor(if (on) Nova.CLAY else Nova.DIM)
         }
     }
 }

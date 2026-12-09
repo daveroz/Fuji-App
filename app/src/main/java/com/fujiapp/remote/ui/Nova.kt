@@ -3,7 +3,7 @@ package com.fujiapp.remote.ui
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.LayerDrawable
+import android.view.View
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
 import android.widget.TextView
@@ -11,44 +11,50 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Nova, Worldly's visual language (see the Nova_Visuals repository), as LotoLab, SAB Monitor and the Deco launcher
- * wear it: a black room; cards of deep navy glass that read by their edges, an icy rim brightest at the top left; one
- * light, Worldly's ice at rest, for what's on and what's live; labels in bold spaced capitals and everything you read
- * in sentence case. Green means fine and amber means "needs a look", always with words; nothing else is coloured.
+ * Nova, the driver display (see the Nova_Visuals repository), as the trip planner, SAB Monitor, LotoLab, Worldly and
+ * the TV launcher wear it: a black page; flat #111 cards, square, #262626 hairlines between rows; greys from black to
+ * ink (#F2F2F2) and one warm accent, clay (#C18B68), for what's chosen and what's live; sage (#AAA58C) means fine and
+ * clay "needs a look", always with words. No glass, no glow, no gradients: things read by 1 px lines.
  *
- * The drawing is Worldly's own ([Theme], [Stage], [Scene], [Optics], [GlassBar], [Face], ported from LotoLab); this
- * object is the app's way in. Type is Futura 100 (`assets/fonts/`): Text Medium for reading, Bold for labels and
- * titles. Sizes are given as they were tuned for Carbon+, the font before, and drawn at the same capital height
- * ([FONT_SCALE]).
+ * The drawing is Nova's Android classes ([Theme], [Stage], [Scene], [GlassBar]); this object is the app's way in. Type
+ * is Futura 100 (`assets/fonts/`): Text Medium for reading, Bold for titles, figures and what's chosen. Sizes are given
+ * as they were tuned for Carbon+, the font before, and drawn at the same capital height ([FONT_SCALE]). Buttons,
+ * tabs and switches tick ([feel]).
  */
 object Nova {
-    // surfaces
+    // the greys, black to ink
     const val BG = 0xFF000000.toInt()
-    /** What a picture sits on until it loads: the segmented track's navy. */
-    const val SURFACE = 0xFF10131A.toInt()
-    /** The crystal's icy white: every rim and hairline is drawn in it. */
-    const val ICE = 0xFFE2EEFF.toInt()
-    // hairlines: ice, faint (7% between rows)
-    const val BORDER_SOFT = 0x12E2EEFF
-    const val BORDER = 0x1CE2EEFF
-    const val BORDER_STRONG = 0x33E2EEFF
+    /** What a picture sits on until it loads, and a switch's first cell. */
+    const val SURFACE = 0xFF141414.toInt()
+    /** A card: flat #111. */
+    const val CARD = 0xFF111111.toInt()
+    /** Pressed: a card, a row, a button. */
+    const val PRESS = 0xFF181818.toInt()
+    /** Ink: what lines were drawn in as fractions of (kept so `Scene.alpha(ICE, a)` still gives a grey). */
+    const val ICE = 0xFFF2F2F2.toInt()
+    // lines: between rows, round buttons and wells, round frames and readouts
+    const val BORDER_SOFT = 0xFF262626.toInt()
+    const val BORDER = 0xFF333333.toInt()
+    const val BORDER_STRONG = 0xFF4D4D4D.toInt()
     // text
-    const val TEXT = 0xFFEEF4F8.toInt()
-    const val TEXT_SOFT = 0xFFC9D4DD.toInt()
-    const val MUTED = 0xFF8FA0B3.toInt()
-    const val DIM = 0xFF6F8091.toInt()
-    /** Chosen and not chosen: segments, tabs. */
-    const val ON = 0xFFF4F7FA.toInt()
-    const val OFF = 0xFF7D8899.toInt()
-    /** Ink on lit things. */
-    const val INK = 0xFF0B0D12.toInt()
-    // the one light: Worldly's ice at rest (Scene.idle), for what's on and what's live
-    const val KEY = 0xFF8FCBFF.toInt()
-    const val KEY_DEEP = 0xFF2F7FE8.toInt()
-    const val KEY_HOT = 0xFFE9F6FF.toInt()
-    // signals, always with words
-    const val AMBER = 0xFFEB9438.toInt()
-    const val GREEN = 0xFF34D399.toInt()
+    const val TEXT = 0xFFF2F2F2.toInt()
+    const val TEXT_SOFT = 0xFFB2B2B2.toInt()
+    const val MUTED = 0xFF8F8F8F.toInt()
+    const val DIM = 0xFF737373.toInt()
+    /** Chosen and not chosen: tabs (a switch's chosen word is clay). */
+    const val ON = 0xFFF2F2F2.toInt()
+    const val OFF = 0xFF8F8F8F.toInt()
+    /** Ink on lit things (the filled button, the shutter): black. */
+    const val INK = 0xFF000000.toInt()
+    // the one accent: clay, for what's chosen and what's live
+    const val KEY = 0xFFC18B68.toInt()
+    const val KEY_DEEP = 0xFF8E6248.toInt()
+    const val KEY_HOT = 0xFFE6C7B1.toInt()
+    const val CLAY = KEY
+    // signals, always with words: clay "needs a look", sage "fine"
+    const val AMBER = 0xFFC18B68.toInt()
+    const val GREEN = 0xFFAAA58C.toInt()
+    const val SAGE = GREEN
 
     /**
      * How large text is drawn for a given size: sizes were tuned for Carbon+, whose capitals are 0.58 of its size;
@@ -56,9 +62,17 @@ object Nova {
      */
     const val FONT_SCALE = 0.58f / 0.754f
 
-    /** A control's corner (buttons, wells), and a card's. */
-    const val CONTROL_RADIUS = 12f
-    const val CARD_RADIUS = 22f
+    /** A control's corner (buttons, wells), and a card's: square, as everything in Nova. */
+    const val CONTROL_RADIUS = 0f
+    const val CARD_RADIUS = 0f
+
+    /** Haptics: a button, a row, a tab; a switch's choice moving; a held stepper's repeat ([Theme.feel]). */
+    const val TAP = Theme.TAP
+    const val SWITCH = Theme.SWITCH
+    const val STEP = Theme.STEP
+
+    /** A light tick under the finger ([TAP], [SWITCH] or [STEP]), following the phone's touch-feedback setting. */
+    fun feel(v: View?, kind: Int = TAP) = Theme.feel(v, kind)
 
     fun regular(c: Context): Typeface = Theme.uiMedium(c)
     fun bold(c: Context): Typeface = Theme.uiBold(c)
@@ -76,55 +90,55 @@ object Nova {
         t.setAutoSizeTextTypeUniformWithConfiguration(px(minSp), max(px(minSp) + 1, px(maxSp)), 1, TypedValue.COMPLEX_UNIT_PX)
     }
 
-    /** A rounded box with an optional 1 dp border (stroke = 0 for none). */
+    /** A box with an optional 1 dp line (stroke = 0 for none): square, unless [radiusDp] is a pill's (50 or more). */
     fun box(c: Context, fill: Int, stroke: Int, radiusDp: Float): Drawable =
-        RoundedDrawable(fill, stroke, if (stroke != 0) max(1f, dp(c, 1f)) else 0f, dp(c, radiusDp))
+        RoundedDrawable(fill, stroke, if (stroke != 0) max(1f, dp(c, 1f)) else 0f, if (radiusDp >= 50f) dp(c, radiusDp) else 0f)
 
-    /** What a piece of glass is: a card, a raised pill on a track, a recessed well, or the frosted bar that floats. */
+    /** What a surface is: a card, the lit frame over a choice, a sunk well, or a bar that floats (a notice). */
     enum class Tone { CARD, RAISED, WELL, BAR }
 
     /**
-     * Glass ([Tone]): a card is deep navy glass with a sheen, a frost and an icy rim brightest at the top left;
-     * pressed, it's 6% lighter. A well, [pressed], takes the light (an input while typing). [radiusDp] < 0 takes a
-     * control's corner.
+     * A surface ([Tone]): a card is flat #111, #181818 pressed; the lit frame is #B2B2B2 over a 6% white fill; a well
+     * is #0A0A0A with a #333 line, clay while [pressed] (an input while typing); a bar is #111 with a #333 line. All
+     * square.
      */
     fun glass(c: Context, radiusDp: Float, tone: Tone = Tone.CARD, pressed: Boolean = false): Drawable {
         val r = if (radiusDp < 0) CONTROL_RADIUS else radiusDp
         return when (tone) {
-            Tone.CARD -> if (pressed) LayerDrawable(arrayOf(Theme.card(c, r), box(c, 0x0FFFFFFF, 0, r))) else Theme.card(c, r)
+            Tone.CARD -> if (pressed) box(c, PRESS, 0, 0f) else Theme.card(c, r)
             Tone.RAISED -> RaisedDrawable(c, dp(c, r))
             Tone.WELL -> Theme.well(c, r, pressed)
             Tone.BAR -> BarDrawable(c, dp(c, r))
         }
     }
 
-    /** Glass that answers a touch: 6% lighter while pressed. */
+    /** A surface that answers a touch: #181818 while pressed. */
     fun glassPressable(c: Context, radiusDp: Float, tone: Tone = Tone.CARD): Drawable =
         pressable(glass(c, radiusDp, tone), glass(c, radiusDp, tone, pressed = true))
 
-    /** A quieter action: navy glass with an icy rim, 6% lighter pressed. [radiusDp] < 0 takes a control's corner. */
+    /** A quieter action: square, a 1 px #333 line, #181818 pressed. */
     fun dark(c: Context, radiusDp: Float): Drawable {
         val r = if (radiusDp < 0) CONTROL_RADIUS else radiusDp
         return pressable(Theme.dark(c, r, false), Theme.dark(c, r, true))
     }
 
-    /** A round button for an icon alone (44): dark glass; pressed, 6% lighter. */
+    /** A round button for an icon alone (44): black in a 1 px #4D4D4D ring; pressed, #181818. */
     fun bubble(c: Context, pressed: Boolean = false): Drawable = Theme.darkRound(c, pressed)
 
-    /** The main action: solid in the light, a glass rim paler than it; 14% darker pressed. Text on it is [INK]. */
+    /** The main action: filled in ink (#F2F2F2), soft (#B2B2B2) pressed. Words on it are [INK], black. Square. */
     fun key(c: Context, radiusDp: Float): Drawable {
         val r = if (radiusDp < 0) CONTROL_RADIUS else radiusDp
         return pressable(Theme.lit(c, r, false), Theme.lit(c, r, true))
     }
 
-    /** Something that's on: solid in the light, filling its bounds, so it's the same size as what's beside it. */
+    /** Something that's on: filled in ink, filling its bounds, so it's the same size as what's beside it. */
     fun lit(c: Context, radiusDp: Float, pressed: Boolean = false): Drawable = Theme.lit(c, radiusDp, pressed)
 
-    /** The disc the face sits in, and the ring of crystal round it. */
+    /** A round button's face (black in a 1 px #4D4D4D ring), and the ring alone. */
     fun disc(c: Context): Drawable = Theme.disc(c)
     fun ring(c: Context): Drawable = Theme.ring(c)
 
-    /** A status lamp with its glow: give the view about three times the lamp's size. */
+    /** A status dot, square, a third of the view's size (sage fine, clay a look, #4D4D4D off). */
     fun led(color: Int): Drawable = LedDrawable(color)
 
     fun pressable(normal: Drawable, pressed: Drawable): StateListDrawable = StateListDrawable().apply {
@@ -132,12 +146,15 @@ object Nova {
         addState(intArrayOf(), normal)
     }
 
-    /** Small label: bold capitals, spaced out, like markings on a piece of equipment. */
+    /**
+     * A label (a kicker): capitals, Text Medium, spaced +0.08em, as Nova's labels; the default 11 (as tuned for
+     * Carbon+) is Nova's 12.
+     */
     fun label(c: Context, t: TextView, sizeSp: Float = 11f, color: Int = MUTED) {
         t.isAllCaps = true
-        t.typeface = bold(c)
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp(sizeSp))
-        t.letterSpacing = 0.2f
+        t.typeface = regular(c)
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp * 12f / 11f)
+        t.letterSpacing = 0.08f
         t.setTextColor(color)
     }
 }
