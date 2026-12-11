@@ -257,7 +257,8 @@ object Kit {
 
     /**
      * A choice of a few, Nova's switch after a car's mode selector: cells side by side stepping black to grey, the lit
-     * frame sliding to the choice with a glint, its word in clay and Bold, the others #8F8F8F. Tap a word or swipe
+     * frame sliding to the choice with a glint, its word in clay and Bold, the others #8F8F8F. Every word is the same
+     * size, the biggest up to 16 sp at which the longest fits its cell (see [SegmentTrack]). Tap a word or swipe
      * across; a change ticks.
      */
     class Segmented(c: Context, options: List<String>, private val onPick: (Int) -> Unit) {
@@ -272,7 +273,6 @@ object Kit {
                 gravity = Gravity.CENTER
                 maxLines = 1
                 letterSpacing = 0.1f
-                Nova.autoSize(this, 7, 16)
                 minHeight = Nova.dpi(c, 42)
                 setPadding(Nova.dpi(c, 6), 0, Nova.dpi(c, 6), 0)
                 isClickable = true
@@ -464,9 +464,50 @@ class SegmentTrack(c: Context, private val labels: List<TextView>, private val o
 
     init {
         orientation = HORIZONTAL
+        // the cells side by side as boxes, not lined up on their words' baselines (which pushed a smaller word down)
+        isBaselineAligned = false
         setWillNotDraw(false)
         val p = line.toInt()
         setPadding(p, p, p, p)
+    }
+
+    /*
+     * Every word in one size: the biggest, up to MAX_SP, at which the longest fits its cell when Bold, as the chosen
+     * one is. Each word shrinking on its own made the long ones smaller than the short ones, and the chosen one
+     * smaller again once it turned Bold, so the words changed size as the frame moved.
+     */
+    private var fittedTo = -1
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        if (w > 0 && w != fittedTo && labels.isNotEmpty()) {
+            fittedTo = w
+            fitLabels(w)
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    private fun fitLabels(w: Int) {
+        val m = resources.displayMetrics
+        fun px(sp: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Nova.sp(sp), m)
+        val cell = (w - paddingLeft - paddingRight) / labels.size.toFloat()
+        val probe = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { typeface = Nova.bold(context) }
+        var size = px(MAX_SP)
+        for (t in labels) {
+            val word = t.transformationMethod?.getTransformation(t.text, t)?.toString() ?: t.text.toString() // in capitals
+            val room = cell - t.paddingLeft - t.paddingRight - m.density // 1 dp to spare, so two words never break in two
+            probe.letterSpacing = t.letterSpacing
+            probe.textSize = size
+            val width = probe.measureText(word)
+            if (width > room && width > 0f) size = size * room / width // a word's width grows with its size
+        }
+        val fit = kotlin.math.floor(kotlin.math.max(px(MIN_SP), size))
+        for (t in labels) if (t.textSize != fit) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, fit)
+    }
+
+    private companion object {
+        const val MIN_SP = 7f
+        const val MAX_SP = 16f
     }
 
     /** Picks option [index]: the frame slides over to it, with a glint and a tick, when it was over another; it jumps there the first time. */
